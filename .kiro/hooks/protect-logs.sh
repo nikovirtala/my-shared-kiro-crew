@@ -5,7 +5,7 @@
 # is what refuses a direct edit to a log: the events, the generated index and the files only the
 # tools write. It exits 2 with the tool to use on stderr, which Kiro sends to the agent. The
 # protected paths come from each tool's configured log root. Run it as `sh <this file>`.
-# More: https://github.com/nikovirtala/ark/tree/main/packages/adr#agent-setup
+# More: https://github.com/nikovirtala/ark/tree/main/packages/adr#agent-setup, https://github.com/nikovirtala/ark/tree/main/packages/issues#agent-setup
 set -eu
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
@@ -30,6 +30,7 @@ process.stdin.on("end", () => {
 
 case "$FILE" in
   'docs/adr/events/'*|'docs/adr/index.md'|'docs/adr/decisions/'*) TOOL=adr ;;
+  'docs/issues/events/'*|'docs/issues/index.md') TOOL=issues ;;
   *) exit 0 ;;
 esac
 

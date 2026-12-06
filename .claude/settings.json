@@ -24,6 +24,12 @@
     ]
   },
   "permissions": {
-    "deny": ["Edit(/docs/adr/events/**)", "Edit(/docs/adr/index.md)", "Edit(/docs/adr/decisions/**)"]
+    "deny": [
+      "Edit(/docs/adr/events/**)",
+      "Edit(/docs/adr/index.md)",
+      "Edit(/docs/adr/decisions/**)",
+      "Edit(/docs/issues/events/**)",
+      "Edit(/docs/issues/index.md)"
+    ]
   }
 }
