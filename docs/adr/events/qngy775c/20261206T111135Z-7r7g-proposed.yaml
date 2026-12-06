@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95GTPGEP0XPBBQWVBG07R7G
+subject: qngy775c
+type: proposed
+at: 2026-12-06T11:11:35Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Give the crew its own VPC with a public subnet and no NAT
+  template: nygard
+  template_version: 1
