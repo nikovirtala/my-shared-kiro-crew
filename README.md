@@ -2,7 +2,7 @@
 
 The deployment of one [shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews/), hosted on EC2 with [cdk-shared-kiro-crew-host](https://github.com/nikovirtala/cdk-shared-kiro-crew-host) and deployed by a pipeline built on [@nikovirtala/deployment](https://github.com/nikovirtala/ark/tree/main/packages/deployment).
 
-**Status: design.** The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md) and its plan [docs/plan/my-shared-crew.md](docs/plan/my-shared-crew.md); the stack stays empty until task 1.1. The work is tracked as issues under [docs/issues](docs/issues), and the delivery board is in [docs/delivery](docs/delivery) (open it with `npx serve docs/delivery`).
+**Status: design.** The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md) and its plan [docs/plan/my-shared-crew.md](docs/plan/my-shared-crew.md); the stack and the image script are built (task 1.1); nothing is deployed yet. The work is tracked as issues under [docs/issues](docs/issues), and the delivery board is in [docs/delivery](docs/delivery) (open it with `npx serve docs/delivery`).
 
 ## What it deploys
 
@@ -12,6 +12,21 @@ The deployment of one [shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews
 - A pipeline that deploys every merge to `main`, runs smoke checks, and rolls back and freezes itself on a failure
 
 No account id, key or setting value is in this repository: settings live in SSM, and the Crew API key in Secrets Manager.
+
+## Settings
+
+The stack reads its settings as CDK context (`cdk -c <key>=<value>`), named in `SETTINGS` in `src/main.ts`:
+
+| Setting | Context key | Required | Effect |
+| --- | --- | --- | --- |
+| `CREW_API_KEY_SECRET_ARN` | `crewApiKeySecretArn` | Yes | The full ARN of the secret that holds the Crew API key. Synthesis refuses without it, or with a malformed one. The stack never reads the key's value. |
+| `ALARM_EMAIL` | `alarmEmail` | No | An email subscription on the topic that receives both of the construct's alarms. |
+
+`pnpm exec projen build` synthesizes with a fake ARN that only that task knows. A real synth, such as the pipeline's, passes the setting itself.
+
+## The image
+
+`scripts/tpm-image.sh [source-ami-id]` makes the instance's image: a copy of the latest Amazon Linux 2023 arm64 AMI (or of the one given), registered with NitroTPM and UEFI. A person runs it, in the deployment account, and puts the id it prints in `MACHINE_IMAGE_ID` in `src/main.ts` with a pull request. Until then the constant is a placeholder that is not an image id.
 
 ## Development
 
