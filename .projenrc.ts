@@ -1,3 +1,4 @@
+import type { TextFile } from "projen";
 import { AwsCdkTypeScriptAppProject } from "@nikovirtala/projen-constructs";
 
 const project = new AwsCdkTypeScriptAppProject({
@@ -18,5 +19,9 @@ const project = new AwsCdkTypeScriptAppProject({
 // projen owns .gitattributes, so the lines ark's init writes are declared here too.
 project.gitattributes.addAttributes("docs/adr/events/**", "linguist-generated=true");
 project.gitattributes.addAttributes("docs/issues/events/**", "linguist-generated=true");
+
+// pnpm before 10 refuses pnpm-workspace.yaml without a packages field, so mise pins the pnpm
+// that runs the project too, to the version packageManager in package.json names.
+(project.tryFindFile("mise.toml") as TextFile).addLine('pnpm = "12.16.1"');
 
 project.synth();
