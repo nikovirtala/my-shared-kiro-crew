@@ -2,9 +2,9 @@
  "title": "my-shared-kiro-crew delivery",
  "source": {
   "repo": "nikovirtala/my-shared-kiro-crew",
-  "commit": "2a80732",
-  "builtAt": "2026-12-06T17:05:13.790Z",
-  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/"
+  "commit": "2c700bc",
+  "builtAt": "2026-12-06T18:07:12.519Z",
+  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/"
  },
  "plans": [
   {
@@ -13,9 +13,9 @@
    "state": "active",
    "finishedAt": null,
    "intro": "Deploy one shared Kiro Crew to `eu-west-1` with cdk-shared-kiro-crew-host, through a pipeline that deploys every merge to `main`, proves the crew connected, and rolls back and freezes itself on a failure.",
-   "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/design/my-shared-crew.md",
+   "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/design/my-shared-crew.md",
    "tasks": 4,
-   "done": 1,
+   "done": 2,
    "gates": 2,
    "gatesMet": 0,
    "nextGate": {

@@ -1,0 +1,16 @@
+envelope: ledger/v1
+kind: issue
+schema: issue/v1
+id: 01M968KJM4QYF66EABZSF3FMB3
+subject: 42zt0efv
+type: closed
+at: 2026-12-06T18:07:08Z
+actor:
+  kind: agent
+  name: kiro
+  email: null
+  agent: kiro
+  on_behalf_of: niko.virtala@hey.com
+reason: "Unit tests, one per requirement: pipeline/test/ has tests named with MSC-6 (pipeline-stack.test.ts), MSC-7 and EX-2 (preflight.test.ts, deploy-run.test.ts, emulator.test.ts: a secret that does not exist, one with no version at all and one with no AWSCURRENT version are refused), MSC-8 (pipeline-stack.test.ts, and deploy-run.test.ts runs deploy.toml through the deployment package's own steps: a failed smoke check or deploy sets the freeze flag first, rolls back to the last good commit and tells the topic), MSC-9 (simulate-policy.test.ts), MSC-10, MSC-11 and MSC-17 (smoke-checks.test.ts, including a Connected that arrives on the third poll and none in 5 minutes), MSC-13 (setup-doc.test.ts), MSC-18 (names.test.ts) and MSC-20 (preflight.test.ts, emulator.test.ts: the placeholder, an image without TpmSupport, a non-arm64 one are refused and a good one accepted). CI on the pull request passed: the build job (136 tests, the emulator suites skipped there) and the image-script job, which runs the emulator suites (17 tests) and fails when the emulator is missing. The pipeline app synthesizes, its stack test checks the roles and the build spec, deploy.toml's rollback_triggers is empty (MSC-18), and names.test.ts fails when deploy.toml and pipeline/src/names.ts disagree. docs/setup.md lists every step of the design's list in an order that works, each with the command or console path and what to see, and setup-doc.test.ts checks it against the design's list."
+data:
+  resolution: done
