@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95ZY90C5DZSFCVTQJFPYJWY
+subject: x5ty96pb
+type: proposed
+at: 2026-12-06T15:35:41Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Run the crew on m9g.large from a NitroTPM-enabled image
+  template: nygard
+  template_version: 1
