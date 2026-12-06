@@ -15,6 +15,8 @@ What exists today:
 - [Shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews/) and the [0.14 changelog](https://kiro.dev/changelog/crew/0-14/)
 - [Kiro supported regions](https://kiro.dev/docs/enterprise/supported-regions/): in the commercial Regions, Kiro profiles live in US East (N. Virginia) or Europe (Frankfurt), and may be in a different Region from IAM Identity Center
 - [ark's deployment design](https://github.com/nikovirtala/ark/blob/main/docs/04-deployment-v1.md), the [deployment package's README](https://github.com/nikovirtala/ark/tree/main/packages/deployment) and kiro-remote's [pipeline runbook](https://github.com/nikovirtala/kiro-remote/blob/main/docs/pipeline.md)
+- M9g's Regions: [general availability](https://aws.amazon.com/about-aws/whats-new/2026/06/ec2-m9g-m9gd-instances-graviton5-processors-available/) (US East, US West, Frankfurt), [Ireland and Asia Pacific](https://aws.amazon.com/about-aws/whats-new/2026/09/ec2-m9g-m9gd-four-regions/), [Malaysia and Spain](https://aws.amazon.com/about-aws/whats-new/2026/10/ec2-c9g-m9g-instances-additional-regions/), and its [sizes](https://aws.amazon.com/blogs/aws/now-available-amazon-ec2-m9g-and-m9gd-instances-powered-by-new-aws-graviton5-processors/)
+- NitroTPM: [requirements and instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enable-nitrotpm-prerequisites.html), [enabling a Linux AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enable-nitrotpm-support-on-ami.html), and Amazon Linux 2023's [UEFI Secure Boot](https://docs.aws.amazon.com/linux/al2023/ug/uefi-secure-boot.html) page, which says its AMIs don't support NitroTPM
 
 ## Why a design doc
 
@@ -39,7 +41,7 @@ The construct leaves several choices to its user, and each is easy to get wrong 
 
 ## Overview
 
-The crew runs in `eu-north-1` in the cloudgardener-dev account, in a VPC the stack creates: one public subnet in one Availability Zone, an internet gateway, no NAT gateway. The instance has a public IP and the construct's security group has no inbound rules; Session Manager and the relay are both outbound connections. Creating the VPC rather than looking up the default one keeps the account id out of `cdk.context.json`, and the instance's image is an AMI id constant for the same reason. Its relay lease is taken in `us-east-1`, where the Kiro profile is.
+The crew runs in `eu-west-1` in the cloudgardener-dev account, on an `m9g.large` instance, in a VPC the stack creates: one public subnet in one Availability Zone, an internet gateway, no NAT gateway. The instance has a public IP and the construct's security group has no inbound rules; Session Manager and the relay are both outbound connections. Creating the VPC rather than looking up the default one keeps the account id out of `cdk.context.json`, and the instance's image is an AMI id constant for the same reason: our own copy of Amazon Linux 2023, registered with NitroTPM support. Its relay lease is taken in `us-east-1`, where the Kiro profile is.
 
 `src/main.ts` holds the one stack, `MySharedKiroCrew`, with the construct, the Kiro Crew version and the AMI id as constants, so an upgrade is a reviewed diff. The Crew API key lives in a Secrets Manager secret created by hand; the stack reads its ARN from a deployment setting, never its value. A pipeline stack, its own CDK app under `pipeline/` deployed once by hand, runs `@nikovirtala/deployment` on every merge: freeze flag, `pnpm check`, preflight, synth, deploy with the construct's `Connected` alarm as a CloudFormation rollback trigger, smoke checks, deployment tasks.
 
@@ -52,19 +54,25 @@ The weakest part is "connected" itself. The construct publishes its `Connected` 
 | Choice | Value | Why |
 | --- | --- | --- |
 | Account | cloudgardener-dev (ADR `0nz8gd9j`) | Its id is named only in `deploy.env` and the pipeline, never in the repository |
-| Host Region | `eu-north-1` (ADR `hwwtwsmq`) | Closest to the owner; it does not have to match Kiro's |
+| Host Region | `eu-west-1` (ADR `301zt71h`, superseding `hwwtwsmq`) | Offers M9g, which `eu-north-1` does not; beside the owner's other workloads and the Identity Center instance, and already CDK-bootstrapped. It does not have to match Kiro's |
 | Kiro profile Region | `us-east-1` (ADR `j4zx1fcc`) | The relay lease must be taken where the crew was created: `host.us-east-1.relay.kiro.dev` and `management.us-east-1.kiro.dev` |
 | Identity Center | `eu-west-1`, unchanged | Kiro supports an Identity Center in a different Region from the profile |
 
 ### Network
 
-The stack creates a VPC with one public subnet in `eu-north-1a` and an internet gateway, and passes it to the construct with `associatePublicIpAddress: true`. The Availability Zone is a constant, because the crew's data volume lives in it and moving it is a restore from a snapshot. Nothing listens on the public IP; the residual risk is a mistake in the security group, which MSC-12 guards with a template test.
+The stack creates a VPC with one public subnet in one Availability Zone and an internet gateway, and passes it to the construct with `associatePublicIpAddress: true`. The Availability Zone is a constant, because the crew's data volume lives in it and moving it is a restore from a snapshot. It is one that offers `m9g.large`, checked with `aws ec2 describe-instance-type-offerings --location-type availability-zone` before the first deploy, because a new instance type does not reach every zone at once. Nothing listens on the public IP; the residual risk is a mistake in the security group, which MSC-12 guards with a template test.
 
 The instance needs outbound HTTPS to non-AWS hosts (the Kiro relay, the Kiro Crew CDN, the installer's Python and package sources), so VPC endpoints alone cannot replace internet egress. Every alternative that hides the instance's address adds an hourly cost: a NAT gateway is billed by the hour and per gigabyte, and a NAT instance is a second instance to patch. A public IPv4 address is billed by the hour too, at a fraction of a NAT gateway. IPv6 with an egress-only internet gateway would avoid both, but we have found nothing saying the relay or the CDN answer over IPv6.
 
+### The instance
+
+The stack passes `instanceType: m9g.large` (2 vCPU, 8 GiB, Graviton5) instead of the construct's `m7g.xlarge` default (ADR `x5ty96pb`). The crew's coding work runs in Kiro cloud sessions through kiro-remote, so the host runs only the gateway, the relay lease, schedules, memory and the crew's own chat turns, whose model runs remotely. Its largest resident pieces are the memory-search model (about 610 MB), the Python gateway and a kiro-cli or engine process per running chat. M9g supports NitroTPM, and so must any type the crew moves to later.
+
 ### The image
 
-The AMI id is a constant in `src/main.ts`, passed as the construct's `machineImageId`. The construct's cached lookup would write the account id into `cdk.context.json`; without a cached value, every pipeline synth would resolve the latest image, and a new image would replace the instance with no reviewed diff. A pull request bumps the constant, like the Kiro Crew version.
+The image must be registered for NitroTPM: `TpmSupport` `v2.0` and `BootMode` `uefi`. Amazon Linux AMIs are not, and the setting cannot be added to an image after it is registered, so the image is our own. A script a person runs, `scripts/tpm-image.sh <source AMI id>`, copies an Amazon Linux 2023 arm64 AMI into the account with `aws ec2 copy-image`, registers the copy's root snapshot as a new image with `aws ec2 register-image --tpm-support v2.0 --boot-mode uefi --architecture arm64`, deregisters the intermediate copy, and prints the new id. The preflight refuses a deploy whose image is not `arm64`, `v2.0` and `uefi`, read with `ec2:DescribeImages`. The TPM's state is not in EBS snapshots, so nothing on the data volume is sealed to it.
+
+The AMI id is a constant in `src/main.ts`, passed as the construct's `machineImageId`. The construct's cached lookup would write the account id into `cdk.context.json`; without a cached value, every pipeline synth would resolve the latest image, and a new image would replace the instance with no reviewed diff. A pull request bumps the constant, like the Kiro Crew version, after a run of the script.
 
 ### Settings and secrets
 
@@ -75,7 +83,7 @@ Settings follow kiro-remote: `deploy.toml` lists them, `deploy.env` (not committ
 | `CREW_API_KEY_SECRET_ARN` | Yes | The deploy is refused: without a key the crew cannot connect |
 | `ALARM_EMAIL` | No | The construct's alarms have no subscriber |
 
-The secret is created by hand (`aws secretsmanager create-secret --name my-shared-kiro-crew/crew-api-key`) and its value set from the console's **Other hosts** tab. A preflight, as the deploy role, runs `secretsmanager:DescribeSecret` on the ARN and refuses the deploy when the secret does not exist or has no version marked `AWSCURRENT`. `DescribeSecret` shows the versions without the value.
+The secret is created by hand (`aws secretsmanager create-secret --name my-shared-kiro-crew/crew-api-key`) and its value set from the console's **Other hosts** tab. A preflight, as the deploy role, runs `secretsmanager:DescribeSecret` on the ARN and refuses the deploy when the secret does not exist or has no version marked `AWSCURRENT`. `DescribeSecret` shows the versions without the value. The same preflight checks the image (above).
 
 ### The pipeline
 
@@ -102,19 +110,20 @@ Done once, in this order, and kept as a checklist in `docs/setup.md`, each step 
 3. Create the secret and put the key in it. `aws secretsmanager describe-secret` lists one version, `AWSCURRENT`.
 4. In **AWS Console → Kiro → Controls**, check that MCP tools are **On**.
 5. On the crew's **Users** tab, add yourself.
-6. Create the GitHub token secret for deployment statuses.
-7. Run the pipeline's policy simulation, deploy the pipeline from `pipeline/`, and run the simulation again. Both end with every case as expected.
-8. In **Developer Tools → Connections**, complete the pending GitHub connection's handshake. Its status turns **Available**.
-9. Confirm the SNS subscription email for `ALARM_EMAIL`.
-10. Run `deploy settings`. It lists the settings it copied and refuses nothing.
-11. Merge to `main`. The pipeline deploys; the crew's **Health** panel shows **Healthy** and **Connected**, and the crew appears in the Kiro Crew desktop app's crew switcher.
-12. Run the freeze drill: a pull request that breaks a smoke check, merged on purpose. The run rolls back, freezes and notifies; `deploy unfreeze` after the revert clears it.
+6. Run `scripts/tpm-image.sh` with the latest Amazon Linux 2023 arm64 AMI id in `eu-west-1`, and put the id it prints in `src/main.ts` with a pull request. `aws ec2 describe-images` on that id shows `"TpmSupport": "v2.0"` and `"BootMode": "uefi"`.
+7. Create the GitHub token secret for deployment statuses.
+8. Run the pipeline's policy simulation, deploy the pipeline from `pipeline/`, and run the simulation again. Both end with every case as expected.
+9. In **Developer Tools → Connections**, complete the pending GitHub connection's handshake. Its status turns **Available**.
+10. Confirm the SNS subscription email for `ALARM_EMAIL`.
+11. Run `deploy settings`. It lists the settings it copied and refuses nothing.
+12. Merge to `main`. The pipeline deploys; the crew's **Health** panel shows **Healthy** and **Connected**, and the crew appears in the Kiro Crew desktop app's crew switcher.
+13. Run the freeze drill: a pull request that breaks a smoke check, merged on purpose. The run rolls back, freezes and notifies; `deploy unfreeze` after the revert clears it.
 
 ## Requirements
 
 | Id | Requirement |
 | --- | --- |
-| MSC-1 | The stack MUST deploy `SharedKiroCrewHost` into `eu-north-1` in one Availability Zone named by a constant. |
+| MSC-1 | The stack MUST deploy `SharedKiroCrewHost` into `eu-west-1` in one Availability Zone named by a constant. |
 | MSC-2 | The Kiro Crew version MUST be a constant in `src/main.ts`. |
 | MSC-3 | The Kiro profile Region MUST be a constant in `src/main.ts`. |
 | MSC-4 | The stack MUST read the Crew API key secret's ARN from a setting. |
@@ -132,6 +141,8 @@ Done once, in this order, and kept as a checklist in `docs/setup.md`, each step 
 | MSC-16 | The AMI id MUST be a constant in `src/main.ts`. |
 | MSC-17 | The instance status check MUST report `initializing` and `insufficient-data` as INFO. |
 | MSC-18 | The deployment's `rollback_triggers` MUST name the construct's `Connected` alarm. |
+| MSC-19 | The stack MUST pass `m9g.large` as the construct's instance type. |
+| MSC-20 | The preflight MUST refuse the deploy when the image is not `arm64` with `TpmSupport` `v2.0` and `BootMode` `uefi`. |
 
 ## Worked examples
 
@@ -159,7 +170,13 @@ The secret exists but has no value. The preflight's `DescribeSecret` finds no `A
 
 **IPv6 with an egress-only internet gateway.** No public IPv4 address and no NAT cost, but nothing we have found says the relay, the CDN and the installer's sources answer over IPv6.
 
-**The Kiro profile's Region for the host.** Putting the instance in `eu-central-1` (or `us-east-1`) puts it beside the relay. The crew's latency is to the model and the relay over HTTPS either way, and `eu-north-1` keeps it beside the rest of the owner's infrastructure.
+**The Kiro profile's Region for the host.** Putting the instance in `us-east-1` puts it beside the relay. The crew's latency is to the model and the relay over HTTPS either way, and `eu-west-1` keeps it beside the owner's other workloads.
+
+**Stockholm or Frankfurt.** `eu-north-1` is closest to the owner and hosts kiro-remote, but offers no M9g; staying there means an older generation such as M8g. `eu-central-1` has had M9g since launch, but nothing else of the owner's runs there.
+
+**`m9g.medium`, or the construct's default.** `m9g.medium` (1 vCPU, 4 GiB) halves the cost again but leaves little room beside the memory-search model, and a first install on one vCPU risks the bootstrap timeout; it stays an option once the crew's memory use is known. `m7g.xlarge` is sized for agents working on the host, which this crew's are not.
+
+**Amazon's own Amazon Linux AMI, without NitroTPM.** No script and no image of our own to bump, but no TPM on the host.
 
 ## Cross-cutting concerns
 
