@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95GTEH7N65P57ZQNV1QZR4P
+subject: 0nz8gd9j
+type: proposed
+at: 2026-12-06T11:11:27Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Deploy the crew to the cloudgardener-dev account
+  template: nygard
+  template_version: 1
