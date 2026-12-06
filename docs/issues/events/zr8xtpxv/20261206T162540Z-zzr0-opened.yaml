@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: issue
+schema: issue/v1
+id: 01M962SSS0MVDKWP3RZMAVZZR0
+subject: zr8xtpxv
+type: opened
+at: 2026-12-06T16:25:40Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: "Plan: my-shared-crew — The deployment of one shared Kiro Crew"
+  template: task
+  template_version: 1
