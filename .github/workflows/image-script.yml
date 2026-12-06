@@ -6,11 +6,14 @@ on:
     paths:
       - scripts/tpm-image.sh
       - test/tpm-image.test.ts
+      - pipeline/src/preflight/**
+      - pipeline/src/smoke/**
+      - pipeline/test/emulator.test.ts
       - .github/workflows/image-script.yml
   workflow_dispatch: {}
 jobs:
   emulator:
-    name: scripts/tpm-image.sh against the AWS Emulator
+    name: the image script, the preflights and the smoke checks against the AWS Emulator
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -42,9 +45,9 @@ jobs:
           curl -fsSLo aws-emulator.deb https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator_arm64.deb
           sudo apt-get install -y ./aws-emulator.deb
           echo "/opt/aws-emulator/bin" >> "$GITHUB_PATH"
-      - name: Run the image script's suite
-        id: run_the_image_script_s_suite
-        run: pnpm exec vitest run test/tpm-image.test.ts --coverage.enabled=false --reporter=verbose
+      - name: Run the emulator suites
+        id: run_the_emulator_suites
+        run: pnpm exec vitest run test/tpm-image.test.ts pipeline/test/emulator.test.ts --coverage.enabled=false --reporter=verbose
       - name: Upload the transcript
         id: upload_the_transcript
         if: always()

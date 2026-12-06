@@ -13,6 +13,12 @@ import type { Construct } from "constructs";
 /** The stack's name, and the name the pipeline's smoke checks read the outputs of. */
 export const STACK_NAME = "MySharedKiroCrew";
 
+/**
+ * The construct's id. The host publishes its `Connected` metric with this id as the `ConstructId` dimension, and
+ * names its outputs after it (`CrewGroupName...`), so the pipeline's smoke checks read both through this constant.
+ */
+export const CREW_CONSTRUCT_ID = "Crew";
+
 /** The Region the crew's host runs in (ADR 301zt71h). It need not match the Kiro profile's. */
 export const REGION = "eu-west-1";
 
@@ -105,7 +111,7 @@ export class SharedCrewStack extends Stack {
             restrictDefaultSecurityGroup: true,
         });
 
-        const crew = new SharedKiroCrewHost(this, "Crew", {
+        const crew = new SharedKiroCrewHost(this, CREW_CONSTRUCT_ID, {
             vpc,
             vpcSubnets: { subnetType: SubnetType.PUBLIC, availabilityZones: [AVAILABILITY_ZONE] },
             associatePublicIpAddress: true,
