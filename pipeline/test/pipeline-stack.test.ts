@@ -37,8 +37,9 @@ describe("MSC-6: a push to main deploys this repository's stack through the @nik
                                 ConnectionArn: PLACEHOLDER_CONNECTION_ARN,
                                 FullRepositoryId: "nikovirtala/my-shared-kiro-crew",
                                 BranchName: "main",
-                                // The rollback checks out the last good commit, so the build needs the history.
-                                OutputArtifactFormat: "CODEBUILD_CLONE_REF",
+                                // A zip, the default, so no format is named: CodeBuild's own clone cannot read
+                                // this SHA-256 repository. The build clones the history itself (MSC-8 below).
+                                OutputArtifactFormat: Match.absent(),
                             }),
                         }),
                     ],
@@ -130,6 +131,22 @@ describe("MSC-6: a push to main deploys this repository's stack through the @nik
 describe("MSC-8: the stack and deploy.toml wire the freeze flag and the rollback", () => {
     const { template } = synthPipeline();
 
+    it("MSC-8: clones the history at exactly the pipeline's commit, which the rollback's worktree needs", () => {
+        const install =
+            (buildSpec("owner/name") as { phases: Record<string, { commands: string[] }> }).phases.install?.commands ??
+            [];
+        const clone = install.findIndex((c) => c.startsWith("git clone"));
+        expect(install[clone]).toBe("git clone --quiet --no-checkout https://github.com/owner/name.git /tmp/history");
+        expect(install[clone]).not.toContain("--depth");
+        expect(install.slice(clone)).toEqual(
+            expect.arrayContaining([
+                'mv /tmp/history/.git "$CODEBUILD_SRC_DIR/.git"',
+                'git -C "$CODEBUILD_SRC_DIR" reset --quiet --hard "$COMMIT_ID"',
+            ]),
+        );
+        expect(install.find((c) => c.includes("rev-parse HEAD"))).toContain('= "$COMMIT_ID" ||');
+    });
+
     it("MSC-8: checks the freeze flag before it installs anything, and fails closed", () => {
         const phases = (buildSpec() as { phases: Record<string, { commands: string[] }> }).phases;
         const all = [
@@ -142,6 +159,9 @@ describe("MSC-8: the stack and deploy.toml wire the freeze flag and the rollback
         expect(all[0]).toContain("PIPELINE FROZEN");
         expect(all[1]).toContain("ParameterNotFound"); // anything but "does not exist" counts as frozen
         expect(at("mise.run")).toBeGreaterThan(at("ParameterNotFound"));
+        // The history comes after the flag and before anything is installed: the rollback's worktree needs it.
+        expect(at("git clone")).toBeGreaterThan(at("ParameterNotFound"));
+        expect(at("git clone")).toBeLessThan(at("mise.run"));
         expect(at("mise install")).toBeGreaterThan(at("mise.run"));
     });
 

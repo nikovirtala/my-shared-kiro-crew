@@ -218,7 +218,7 @@ export class PipelineStack extends cdk.Stack {
             },
             timeout: cdk.Duration.minutes(90),
             logging: { cloudWatch: { logGroup } },
-            buildSpec: codebuild.BuildSpec.fromObject(buildSpec()),
+            buildSpec: codebuild.BuildSpec.fromObject(buildSpec(config.repository)),
         });
 
         // ---- The pipeline -------------------------------------------------------------------------
@@ -230,8 +230,11 @@ export class PipelineStack extends cdk.Stack {
             branch: config.branch,
             connectionArn: config.connectionArn,
             output: sourceOutput,
-            // The build needs the history, not a zip: the rollback checks out the last good commit.
-            codeBuildCloneOutput: true,
+            // A zip, not CodeBuild's clone: this repository's objects are SHA-256, and CodeBuild's own source
+            // download cannot read a SHA-256 repository ("pkt-line 3: no space after hash"). The build clones
+            // the history itself, with the image's git (buildSpec, step 2), because the rollback checks out the
+            // last good commit.
+            codeBuildCloneOutput: false,
             // The trigger below says when to start; the action does not also detect changes.
             triggerOnPush: false,
         });
@@ -368,7 +371,7 @@ export function smokeStatements({ account, region }: Where): iam.PolicyStatement
 }
 
 /** The build, in order. Kept here (not in a file of the repo) so a commit cannot change what the pipeline's role runs before the checks. */
-export function buildSpec(): Record<string, unknown> {
+export function buildSpec(repository = "nikovirtala/my-shared-kiro-crew"): Record<string, unknown> {
     return {
         version: "0.2",
         env: { variables: { CI: "true", MISE_YES: "1", MISE_VERSION } },
@@ -378,7 +381,17 @@ export function buildSpec(): Record<string, unknown> {
                     // 1. The freeze flag, before anything is installed or run. Fails closed: if it cannot be read, it is frozen.
                     `if aws ssm get-parameter --name ${FREEZE_PARAMETER} --query Parameter.Value --output text > /tmp/frozen 2> /tmp/frozen.err; then echo "PIPELINE FROZEN: nothing was deployed, checked or run."; cat /tmp/frozen; echo "After fixing it, clear the flag with: ./scripts/pipeline.sh unfreeze"; exit 1; fi`,
                     `if ! grep -q ParameterNotFound /tmp/frozen.err; then echo "PIPELINE FROZEN: the freeze flag could not be read, so it is treated as set:"; cat /tmp/frozen.err; exit 1; fi`,
-                    // 2. Node, pnpm and ShellCheck, as mise.toml pins them for everyone.
+                    // 2. The history, under the source the pipeline passed. The source action hands over a zip, because
+                    // CodeBuild's own download cannot read this SHA-256 repository; the rollback needs the history, so the
+                    // image's git clones the public repository and checks out exactly the commit the pipeline started
+                    // with. A private repository would need the connection's credentials here.
+                    "git --version",
+                    `git clone --quiet --no-checkout https://github.com/${repository}.git /tmp/history`,
+                    'mv /tmp/history/.git "$CODEBUILD_SRC_DIR/.git"',
+                    'git -C "$CODEBUILD_SRC_DIR" reset --quiet --hard "$COMMIT_ID"',
+                    'test "$(git -C "$CODEBUILD_SRC_DIR" rev-parse HEAD)" = "$COMMIT_ID" || { echo "the clone is not at $COMMIT_ID"; exit 1; }',
+                    'echo "source: $(git -C "$CODEBUILD_SRC_DIR" rev-parse --show-object-format) history at $COMMIT_ID"',
+                    // 3. Node, pnpm and ShellCheck, as mise.toml pins them for everyone.
                     "curl -fsSL https://mise.run | sh",
                     'export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"',
                     "mise install",
@@ -389,7 +402,7 @@ export function buildSpec(): Record<string, unknown> {
                     'export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"',
                     "node --version && pnpm --version",
                     "pnpm install --frozen-lockfile",
-                    // 3. The project's build with its tests (the `check` task in .projenrc.ts: projen's build without
+                    // 4. The project's build with its tests (the `check` task in .projenrc.ts: projen's build without
                     // the steps that write files or install Homebrew), so a commit that would not pass never deploys.
                     "pnpm check",
                 ],
@@ -397,7 +410,7 @@ export function buildSpec(): Record<string, unknown> {
             build: {
                 commands: [
                     'export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"',
-                    // 4 onwards: settings, preflights, synth, deploy, smoke, tasks, rollback, freeze, ledger (deploy.toml).
+                    // 5 onwards: settings, preflights, synth, deploy, smoke, tasks, rollback, freeze, ledger (deploy.toml).
                     "pnpm exec deploy run",
                 ],
             },

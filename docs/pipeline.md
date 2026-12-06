@@ -119,7 +119,7 @@ The proof that a deployment left the crew connected comes from two other places:
 
 The tests and the simulation cannot show these; the first run in the account, task 1.3, does:
 
-- the connection clones with history, so the rollback's `git worktree` finds the last good commit;
+- the build clones the history itself and checks out the pipeline's commit, so the rollback's `git worktree` finds the last good commit. The source action hands over a zip instead of CodeBuild's clone, because CodeBuild's own download cannot read this repository's SHA-256 objects (`pkt-line 3: no space after hash`); the image's git can;
 - `mise.run` installs Node 26, pnpm and ShellCheck on the ARM image, and `pnpm check` passes there (the suites that need the AWS Emulator are skipped without it, with a warning);
 - the CDK bootstrap roles accept the deploy role's session, and the runner can assume each work role;
 - the preflights' calls run as the deploy role without a missing permission (`DescribeSecret` by name, `DescribeImages`);
