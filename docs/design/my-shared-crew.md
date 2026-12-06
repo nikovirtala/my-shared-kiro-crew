@@ -39,11 +39,11 @@ The construct leaves several choices to its user, and each is easy to get wrong 
 
 ## Overview
 
-The crew runs in `eu-north-1`, beside kiro-remote, in a VPC the stack creates: one public subnet in one Availability Zone, an internet gateway, no NAT gateway. The instance has a public IP and the construct's security group has no inbound rules; Session Manager and the relay are both outbound connections. Creating the VPC rather than looking up the default one keeps the account id out of `cdk.context.json`, and the instance's image is an AMI id constant for the same reason. The Kiro profile Region is a constant set from what the Kiro console shows.
+The crew runs in `eu-north-1` in the cloudgardener-dev account, in a VPC the stack creates: one public subnet in one Availability Zone, an internet gateway, no NAT gateway. The instance has a public IP and the construct's security group has no inbound rules; Session Manager and the relay are both outbound connections. Creating the VPC rather than looking up the default one keeps the account id out of `cdk.context.json`, and the instance's image is an AMI id constant for the same reason. Its relay lease is taken in `us-east-1`, where the Kiro profile is.
 
 `src/main.ts` holds the one stack, `MySharedKiroCrew`, with the construct, the Kiro Crew version and the AMI id as constants, so an upgrade is a reviewed diff. The Crew API key lives in a Secrets Manager secret created by hand; the stack reads its ARN from a deployment setting, never its value. A pipeline stack, its own CDK app under `pipeline/` deployed once by hand, runs `@nikovirtala/deployment` on every merge: freeze flag, `pnpm check`, preflight, synth, deploy with the construct's `Connected` alarm as a CloudFormation rollback trigger, smoke checks, deployment tasks.
 
-The weakest part is "connected" itself. The construct publishes its `Connected` metric from the gateway's local tunnel status, and which local status proves the lease is connected is still open in the construct's design (its Q-5). Until the first deployment settles it, the console, by eye, is the only independent proof.
+The weakest part is "connected" itself. The construct publishes its `Connected` metric from the gateway's tunnel status endpoint, an internal API of Kiro Crew that a release can change; until a few upgrades have gone through, the console, by eye, is the only independent proof.
 
 ## Detailed design
 
@@ -51,9 +51,9 @@ The weakest part is "connected" itself. The construct publishes its `Connected` 
 
 | Choice | Value | Why |
 | --- | --- | --- |
-| Account | The account kiro-remote deploys to (Q-3) | One place for agent infrastructure and its pipelines |
-| Host Region | `eu-north-1` | Beside kiro-remote and closest to the owner; it does not have to match Kiro's |
-| Kiro profile Region | `eu-central-1` or `us-east-1`, from the console (Q-1) | The relay lease must be taken where the crew was created |
+| Account | cloudgardener-dev (ADR `0nz8gd9j`) | Its id is named only in `deploy.env` and the pipeline, never in the repository |
+| Host Region | `eu-north-1` (ADR `hwwtwsmq`) | Closest to the owner; it does not have to match Kiro's |
+| Kiro profile Region | `us-east-1` (ADR `j4zx1fcc`) | The relay lease must be taken where the crew was created: `host.us-east-1.relay.kiro.dev` and `management.us-east-1.kiro.dev` |
 | Identity Center | `eu-west-1`, unchanged | Kiro supports an Identity Center in a different Region from the profile |
 
 ### Network
@@ -171,13 +171,13 @@ The secret exists but has no value. The preflight's `DescribeSecret` finds no `A
 
 **Agents working on this repository** have read-only AWS access, never deploy and never run `deploy run`, `unfreeze`, `forget` or `settings`. A change that needs a person gets the `needs-niko` label and lists the step under "After deploy".
 
-**Decisions to record as ADRs once accepted:** the host Region, the network (own VPC, public subnet, no NAT), the image as a constant, and copying kiro-remote's pipeline rather than waiting for a package.
+**Decisions recorded as proposed ADRs:** the account (`0nz8gd9j`), the relay lease Region (`j4zx1fcc`), the host Region (`hwwtwsmq`), the network (`qngy775c`), the image as a constant (`ww8s770g`) and copying kiro-remote's pipeline (`tzne2ezc`).
 
 ## Open questions
 
 | Id | Question | Recommendation | Decides |
 | --- | --- | --- | --- |
-| Q-1 | Is the Kiro profile, where the crew will be created, in `eu-central-1` or `us-east-1`? | A fact to read from the Kiro console before the first deploy, then set as the constant | Niko |
+| Q-1 | Decided (ADR `j4zx1fcc`): the Kiro profile is in `us-east-1`. | | |
 | Q-2 | Withdrawn: the construct's design publishes a `Connected` metric every minute (its CH-32). | | |
-| Q-3 | Does the crew go in kiro-remote's account, or one of its own? | kiro-remote's account | Niko |
+| Q-3 | Decided (ADR `0nz8gd9j`): the cloudgardener-dev account. | | |
 | Q-4 | Withdrawn: automatic Kiro Crew upgrades are a non-goal for now. | | |
