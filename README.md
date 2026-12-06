@@ -2,7 +2,7 @@
 
 The deployment of one [shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews/), hosted on EC2 with [cdk-shared-kiro-crew-host](https://github.com/nikovirtala/cdk-shared-kiro-crew-host) and deployed by a pipeline built on [@nikovirtala/deployment](https://github.com/nikovirtala/ark/tree/main/packages/deployment).
 
-**Status: design.** The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md); the stack stays empty until the construct is released. The work is tracked as issues under [docs/issues](docs/issues).
+**Status: design.** The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md) and its plan [docs/plan/my-shared-crew.md](docs/plan/my-shared-crew.md); the stack stays empty until task 1.1. The work is tracked as issues under [docs/issues](docs/issues), and the delivery board is in [docs/delivery](docs/delivery) (open it with `npx serve docs/delivery`).
 
 ## What it deploys
 
