@@ -60,7 +60,7 @@
     },
     {
       "name": "@nikovirtala/cdk-shared-kiro-crew-host",
-      "version": "0.0.4",
+      "version": "0.0.5",
       "type": "runtime"
     },
     {
