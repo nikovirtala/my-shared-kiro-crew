@@ -3,15 +3,24 @@
  "plan": "my-shared-crew",
  "state": "active",
  "intro": "Deploy one shared Kiro Crew to `eu-west-1` with cdk-shared-kiro-crew-host, through a pipeline that deploys every merge to `main`, proves the crew connected, and rolls back and freezes itself on a failure.",
- "issue": "zr8xtpxv",
+ "issue": "?1",
  "source": {
   "repo": "nikovirtala/my-shared-kiro-crew",
-  "commit": "e04f504",
-  "builtAt": "2026-12-06T16:27:36.465Z",
-  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/",
-  "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/design/my-shared-crew.md"
+  "commit": "2a80732",
+  "builtAt": "2026-12-06T17:05:13.790Z",
+  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/",
+  "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/design/my-shared-crew.md"
  },
- "openPrs": [],
+ "openPrs": [
+  {
+   "number": 4,
+   "state": "open",
+   "mergedAt": null,
+   "head": "my-shared-crew/1.1-stack-and-image-script",
+   "title": "feat(my-shared-crew/1.1): build the stack and the image script",
+   "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/4"
+  }
+ ],
  "phases": [
   {
    "id": "1",
@@ -27,12 +36,21 @@
      "id": "1.1",
      "text": "**Build the stack and the image script.** `src/main.ts` deploys `SharedKiroCrewHost` from the released construct into its own VPC in `eu-west-1c`, on `m9g.large`, with the Kiro Crew and kiro-cli versions, the kiro-cli checksum, the Kiro profile Region and the AMI id as constants, and the Crew API key secret's ARN from a setting. `scripts/tpm-image.sh` copies an Amazon Linux 2023 arm64 AMI and registers its root snapshot with NitroTPM and UEFI boot mode.",
      "doneWhen": "- Template tests, one per requirement listed in Notes and named with its id, pass in CI; a snapshot of the synthesized template is committed. - `cdk.context.json` holds no account id, and the MSC-5 test fails on a planted 12-digit number. - `scripts/tpm-image.sh` runs against the AWS Emulator: its calls and their answers in the pull request, and the registered image reads `TpmSupport` `v2.0`, `BootMode` `uefi` and `arm64`; or, where the emulator lacks a call, the gap is named and the script's arguments are checked against the AWS CLI's documentation.",
-     "status": "todo",
-     "statusNote": null,
-     "date": null,
-     "issue": "2zpa5s48",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/2zpa5s48-1-1-build-the-stack-and-the-image-script.md",
-     "prs": [],
+     "status": "done",
+     "statusNote": "Closed 2026-12-06",
+     "date": "2026-12-06",
+     "issue": "?4",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/2zpa5s48-1-1-build-the-stack-and-the-image-script.md",
+     "prs": [
+      {
+       "number": 4,
+       "state": "open",
+       "mergedAt": null,
+       "head": "my-shared-crew/1.1-stack-and-image-script",
+       "title": "feat(my-shared-crew/1.1): build the stack and the image script",
+       "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/4"
+      }
+     ],
      "reqs": [
       "MSC-1",
       "MSC-2",
@@ -60,8 +78,8 @@
      "status": "todo",
      "statusNote": null,
      "date": null,
-     "issue": "42zt0efv",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/42zt0efv-1-2-copy-kiro-remotes-pipeline-without-a-rollback-trigger.md",
+     "issue": "?5",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/42zt0efv-1-2-copy-kiro-remotes-pipeline-without-a-rollback-trigger.md",
      "prs": [],
      "reqs": [
       "MSC-6",
@@ -85,8 +103,8 @@
      "status": "todo",
      "statusNote": null,
      "date": null,
-     "issue": "5d7z7p1m",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/5d7z7p1m-1-3-set-up-the-crew-and-the-pipeline-and-deploy.md",
+     "issue": "?6",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/5d7z7p1m-1-3-set-up-the-crew-and-the-pipeline-and-deploy.md",
      "prs": [],
      "reqs": []
     }
@@ -116,8 +134,8 @@
      "status": "todo",
      "statusNote": null,
      "date": null,
-     "issue": "wpb0brx3",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/wpb0brx3-2-1-upgrade-the-crew-through-the-pipeline.md",
+     "issue": "?7",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/wpb0brx3-2-1-upgrade-the-crew-through-the-pipeline.md",
      "prs": [],
      "reqs": [
       "EX-1"
