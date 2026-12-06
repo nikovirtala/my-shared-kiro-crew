@@ -1,0 +1,1038 @@
+{
+  "Resources": {
+    "Vpc8378EB38": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16",
+        "EnableDnsHostnames": true,
+        "EnableDnsSupport": true,
+        "InstanceTenancy": "default",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "MySharedKiroCrew/Vpc"
+          }
+        ]
+      }
+    },
+    "VpcPublicSubnet1Subnet5C2D37C4": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "AvailabilityZone": "eu-west-1c",
+        "CidrBlock": "10.0.0.0/24",
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Public"
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public"
+          },
+          {
+            "Key": "Name",
+            "Value": "MySharedKiroCrew/Vpc/PublicSubnet1"
+          }
+        ],
+        "VpcId": {
+          "Ref": "Vpc8378EB38"
+        }
+      }
+    },
+    "VpcPublicSubnet1RouteTable6C95E38E": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "MySharedKiroCrew/Vpc/PublicSubnet1"
+          }
+        ],
+        "VpcId": {
+          "Ref": "Vpc8378EB38"
+        }
+      }
+    },
+    "VpcPublicSubnet1RouteTableAssociation97140677": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "VpcPublicSubnet1RouteTable6C95E38E"
+        },
+        "SubnetId": {
+          "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+        }
+      }
+    },
+    "VpcPublicSubnet1DefaultRoute3DA9E72A": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "VpcIGWD7BA715C"
+        },
+        "RouteTableId": {
+          "Ref": "VpcPublicSubnet1RouteTable6C95E38E"
+        }
+      },
+      "DependsOn": [
+        "VpcVPCGWBF912B6E"
+      ]
+    },
+    "VpcIGWD7BA715C": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "MySharedKiroCrew/Vpc"
+          }
+        ]
+      }
+    },
+    "VpcVPCGWBF912B6E": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "InternetGatewayId": {
+          "Ref": "VpcIGWD7BA715C"
+        },
+        "VpcId": {
+          "Ref": "Vpc8378EB38"
+        }
+      }
+    },
+    "VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE": {
+      "Type": "Custom::VpcRestrictDefaultSG",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E",
+            "Arn"
+          ]
+        },
+        "DefaultSecurityGroupId": {
+          "Fn::GetAtt": [
+            "Vpc8378EB38",
+            "DefaultSecurityGroup"
+          ]
+        },
+        "Account": {
+          "Ref": "AWS::AccountId"
+        }
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+          }
+        ],
+        "Policies": [
+          {
+            "PolicyName": "Inline",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:AuthorizeSecurityGroupIngress",
+                    "ec2:AuthorizeSecurityGroupEgress",
+                    "ec2:RevokeSecurityGroupIngress",
+                    "ec2:RevokeSecurityGroupEgress"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Join": [
+                        "",
+                        [
+                          "arn:",
+                          {
+                            "Ref": "AWS::Partition"
+                          },
+                          ":ec2:eu-west-1:",
+                          {
+                            "Ref": "AWS::AccountId"
+                          },
+                          ":security-group/",
+                          {
+                            "Fn::GetAtt": [
+                              "Vpc8378EB38",
+                              "DefaultSecurityGroup"
+                            ]
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": {
+            "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-eu-west-1"
+          },
+          "S3Key": "<asset hash>.zip"
+        },
+        "Timeout": 900,
+        "MemorySize": 128,
+        "Handler": "__entrypoint__.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0",
+            "Arn"
+          ]
+        },
+        "Runtime": "nodejs24.x",
+        "Description": "Lambda function for removing all inbound/outbound rules from the VPC default security group"
+      },
+      "DependsOn": [
+        "CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0"
+      ]
+    },
+    "CrewSecurityGroup2CEA00E9": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Shared Kiro Crew host: no inbound rules, all outbound traffic",
+        "SecurityGroupEgress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "Description": "Allow all outbound traffic by default",
+            "IpProtocol": "-1"
+          }
+        ],
+        "VpcId": {
+          "Ref": "Vpc8378EB38"
+        }
+      }
+    },
+    "CrewDataVolume75471261": {
+      "Type": "AWS::EC2::Volume",
+      "Properties": {
+        "AvailabilityZone": "eu-west-1c",
+        "Encrypted": true,
+        "MultiAttachEnabled": false,
+        "Size": 50,
+        "Tags": [
+          {
+            "Key": "KiroCrewHost",
+            "Value": "MySharedKiroCrew/Crew"
+          }
+        ],
+        "VolumeType": "gp3"
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "CrewLogGroup3F3A26EE": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "RetentionInDays": 30
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "CrewBootstrapStatus0F9D352A": {
+      "Type": "AWS::SSM::Parameter",
+      "Properties": {
+        "Description": "Status of the shared Kiro Crew host's bootstrap, and the reason it failed",
+        "Name": "/MySharedKiroCrew/Crew/bootstrap-status",
+        "Type": "String",
+        "Value": "pending"
+      }
+    },
+    "CrewPermissionsBoundary1562035D": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "Description": "Caps the shared Kiro Crew host's instance role to what it needs",
+        "Path": "/",
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "ec2:AttachVolume",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":volume/",
+                    {
+                      "Ref": "CrewDataVolume75471261"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:AttachVolume",
+              "Condition": {
+                "StringEquals": {
+                  "aws:ResourceTag/KiroCrewHost": "MySharedKiroCrew/Crew"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":instance/*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:CreateSnapshot",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":ec2:eu-west-1:",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":volume/",
+                      {
+                        "Ref": "CrewDataVolume75471261"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":ec2:eu-west-1::snapshot/*"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "Action": "ec2:CreateTags",
+              "Condition": {
+                "StringEquals": {
+                  "ec2:CreateAction": "CreateSnapshot"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1::snapshot/*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:DescribeVolumes",
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": "ssm:PutParameter",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ssm:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":parameter",
+                    {
+                      "Ref": "CrewBootstrapStatus0F9D352A"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "cloudwatch:PutMetricData",
+              "Condition": {
+                "StringEquals": {
+                  "cloudwatch:namespace": "KiroCrewHost"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CrewLogGroup3F3A26EE",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:secretsmanager:eu-west-1:<account id>:secret:crew-api-key-AbCdEf"
+            },
+            {
+              "Action": [
+                "ssm:DescribeAssociation",
+                "ssm:GetDeployablePatchSnapshotForInstance",
+                "ssm:GetDocument",
+                "ssm:DescribeDocument",
+                "ssm:GetManifest",
+                "ssm:GetParameter",
+                "ssm:GetParameters",
+                "ssm:ListAssociations",
+                "ssm:ListInstanceAssociations",
+                "ssm:PutInventory",
+                "ssm:PutComplianceItems",
+                "ssm:PutConfigurePackageResult",
+                "ssm:UpdateAssociationStatus",
+                "ssm:UpdateInstanceAssociationStatus",
+                "ssm:UpdateInstanceInformation",
+                "ssmmessages:CreateControlChannel",
+                "ssmmessages:CreateDataChannel",
+                "ssmmessages:OpenControlChannel",
+                "ssmmessages:OpenDataChannel",
+                "ec2messages:AcknowledgeMessage",
+                "ec2messages:DeleteMessage",
+                "ec2messages:FailMessage",
+                "ec2messages:GetEndpoint",
+                "ec2messages:GetMessages",
+                "ec2messages:SendReply"
+              ],
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": "cloudformation:SignalResource",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "AWS::StackId"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      }
+    },
+    "CrewRoleAC4839B3": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ec2.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "Description": "Shared Kiro Crew host instance role",
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition"
+                },
+                ":iam::aws:policy/AmazonSSMManagedInstanceCore"
+              ]
+            ]
+          }
+        ],
+        "PermissionsBoundary": {
+          "Ref": "CrewPermissionsBoundary1562035D"
+        }
+      }
+    },
+    "CrewRoleDefaultPolicy666BEFA4": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "ec2:AttachVolume",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":volume/",
+                    {
+                      "Ref": "CrewDataVolume75471261"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:AttachVolume",
+              "Condition": {
+                "StringEquals": {
+                  "aws:ResourceTag/KiroCrewHost": "MySharedKiroCrew/Crew"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":instance/*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:CreateSnapshot",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":ec2:eu-west-1:",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":volume/",
+                      {
+                        "Ref": "CrewDataVolume75471261"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":ec2:eu-west-1::snapshot/*"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "Action": "ec2:CreateTags",
+              "Condition": {
+                "StringEquals": {
+                  "ec2:CreateAction": "CreateSnapshot"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ec2:eu-west-1::snapshot/*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "ec2:DescribeVolumes",
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": "ssm:PutParameter",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":ssm:eu-west-1:",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":parameter",
+                    {
+                      "Ref": "CrewBootstrapStatus0F9D352A"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "cloudwatch:PutMetricData",
+              "Condition": {
+                "StringEquals": {
+                  "cloudwatch:namespace": "KiroCrewHost"
+                }
+              },
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "CrewLogGroup3F3A26EE",
+                  "Arn"
+                ]
+              }
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret"
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:secretsmanager:eu-west-1:<account id>:secret:crew-api-key-AbCdEf"
+            },
+            {
+              "Action": "cloudformation:SignalResource",
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "AWS::StackId"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "CrewRoleDefaultPolicy666BEFA4",
+        "Roles": [
+          {
+            "Ref": "CrewRoleAC4839B3"
+          }
+        ]
+      }
+    },
+    "CrewLaunchTemplateProfile2FA30202": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "CrewRoleAC4839B3"
+          }
+        ]
+      }
+    },
+    "CrewLaunchTemplateBAF03A3C": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateData": {
+          "BlockDeviceMappings": [
+            {
+              "DeviceName": "/dev/xvda",
+              "Ebs": {
+                "DeleteOnTermination": true,
+                "Encrypted": true,
+                "VolumeSize": 30,
+                "VolumeType": "gp3"
+              }
+            }
+          ],
+          "IamInstanceProfile": {
+            "Arn": {
+              "Fn::GetAtt": [
+                "CrewLaunchTemplateProfile2FA30202",
+                "Arn"
+              ]
+            }
+          },
+          "ImageId": "ami-PLACEHOLDER-run-scripts-tpm-image-sh",
+          "InstanceType": "m9g.large",
+          "MetadataOptions": {
+            "HttpPutResponseHopLimit": 1,
+            "HttpTokens": "required"
+          },
+          "NetworkInterfaces": [
+            {
+              "AssociatePublicIpAddress": true,
+              "DeviceIndex": 0,
+              "Groups": [
+                {
+                  "Fn::GetAtt": [
+                    "CrewSecurityGroup2CEA00E9",
+                    "GroupId"
+                  ]
+                }
+              ]
+            }
+          ],
+          "TagSpecifications": [
+            {
+              "ResourceType": "instance",
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "MySharedKiroCrew/Crew/LaunchTemplate"
+                }
+              ]
+            },
+            {
+              "ResourceType": "volume",
+              "Tags": [
+                {
+                  "Key": "Name",
+                  "Value": "MySharedKiroCrew/Crew/LaunchTemplate"
+                }
+              ]
+            }
+          ],
+          "UserData": {
+            "Fn::Base64": {
+              "Fn::Join": [
+                "",
+                [
+                  "#!/bin/bash\nset -euo pipefail\nmkdir -p /etc/kiro-crew-host /usr/local/sbin\ncat > /etc/kiro-crew-host/env <<'KIRO_CREW_ENV'\nKIRO_CREW_VERSION='0.14.2'\nKIRO_CLI_VERSION='3.8.2'\nKIRO_CLI_SHA256='29649dc29eaed38248d974d180682a1b41b96b64fc2b09ba365bdd23a9cdaa67'\nKIRO_REGION='us-east-1'\nAPI_KEY_SECRET_ARN='arn:aws:secretsmanager:eu-west-1:<account id>:secret:crew-api-key-AbCdEf'\nDATA_VOLUME_ID='",
+                  {
+                    "Ref": "CrewDataVolume75471261"
+                  },
+                  "'\nBOOTSTRAP_STATUS_PARAMETER='",
+                  {
+                    "Ref": "CrewBootstrapStatus0F9D352A"
+                  },
+                  "'\nLOG_GROUP_NAME='",
+                  {
+                    "Ref": "CrewLogGroup3F3A26EE"
+                  },
+                  "'\nASG_LOGICAL_ID='CrewGroupASG4B3FA415'\nSTACK_NAME='MySharedKiroCrew'\nAWS_REGION='eu-west-1'\nCONSTRUCT_ID='Crew'\nCONSTRUCT_PATH='MySharedKiroCrew/Crew'\nBOOTSTRAP_TIMEOUT='1800'\nKIRO_CREW_ENV\nbase64 -d <<'KIRO_CREW_SCRIPT' | gunzip > /usr/local/sbin/kiro-crew-host\n<bootstrap.sh gzipped and base64-encoded: 155 lines, sha256 afa386e68c14f09bd83ad5f014983dffc4e1d224ccf0ad5cb997e7f6bcca824f>\nKIRO_CREW_SCRIPT\nchmod 0755 /usr/local/sbin/kiro-crew-host\n/usr/local/sbin/kiro-crew-host bootstrap"
+                ]
+              ]
+            }
+          }
+        },
+        "TagSpecifications": [
+          {
+            "ResourceType": "launch-template",
+            "Tags": [
+              {
+                "Key": "Name",
+                "Value": "MySharedKiroCrew/Crew/LaunchTemplate"
+              }
+            ]
+          }
+        ]
+      },
+      "DependsOn": [
+        "CrewRoleDefaultPolicy666BEFA4",
+        "CrewRoleAC4839B3"
+      ]
+    },
+    "CrewGroupASG4B3FA415": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "Properties": {
+        "DesiredCapacity": "1",
+        "LaunchTemplate": {
+          "LaunchTemplateId": {
+            "Ref": "CrewLaunchTemplateBAF03A3C"
+          },
+          "Version": {
+            "Fn::GetAtt": [
+              "CrewLaunchTemplateBAF03A3C",
+              "LatestVersionNumber"
+            ]
+          }
+        },
+        "MaxSize": "1",
+        "MetricsCollection": [
+          {
+            "Granularity": "1Minute",
+            "Metrics": [
+              "GroupInServiceInstances"
+            ]
+          }
+        ],
+        "MinSize": "1",
+        "Tags": [
+          {
+            "Key": "KiroCrewHost",
+            "PropagateAtLaunch": true,
+            "Value": "MySharedKiroCrew/Crew"
+          }
+        ],
+        "VPCZoneIdentifier": [
+          {
+            "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+          }
+        ]
+      },
+      "CreationPolicy": {
+        "ResourceSignal": {
+          "Count": 1,
+          "Timeout": "PT30M"
+        }
+      },
+      "UpdatePolicy": {
+        "AutoScalingRollingUpdate": {
+          "MaxBatchSize": 1,
+          "MinInstancesInService": 0,
+          "SuspendProcesses": [
+            "HealthCheck",
+            "ReplaceUnhealthy",
+            "AZRebalance",
+            "AlarmNotification",
+            "ScheduledActions"
+          ],
+          "WaitOnResourceSignals": true,
+          "PauseTime": "PT30M"
+        },
+        "AutoScalingScheduledAction": {
+          "IgnoreUnmodifiedGroupSizeProperties": true
+        }
+      }
+    },
+    "CrewConnectedAlarmC3894966": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicD01E77F9"
+          }
+        ],
+        "AlarmDescription": "The shared Kiro Crew is not connected to the relay",
+        "ComparisonOperator": "LessThanThreshold",
+        "DatapointsToAlarm": 5,
+        "Dimensions": [
+          {
+            "Name": "ConstructId",
+            "Value": "Crew"
+          }
+        ],
+        "EvaluationPeriods": 5,
+        "MetricName": "Connected",
+        "Namespace": "KiroCrewHost",
+        "OKActions": [
+          {
+            "Ref": "AlarmTopicD01E77F9"
+          }
+        ],
+        "Period": 60,
+        "Statistic": "Minimum",
+        "Threshold": 1,
+        "TreatMissingData": "breaching"
+      }
+    },
+    "CrewNoInstanceAlarm9420AE81": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicD01E77F9"
+          }
+        ],
+        "AlarmDescription": "The shared Kiro Crew's Auto Scaling group has no instance in service",
+        "ComparisonOperator": "LessThanThreshold",
+        "DatapointsToAlarm": 5,
+        "Dimensions": [
+          {
+            "Name": "AutoScalingGroupName",
+            "Value": {
+              "Ref": "CrewGroupASG4B3FA415"
+            }
+          }
+        ],
+        "EvaluationPeriods": 5,
+        "MetricName": "GroupInServiceInstances",
+        "Namespace": "AWS/AutoScaling",
+        "OKActions": [
+          {
+            "Ref": "AlarmTopicD01E77F9"
+          }
+        ],
+        "Period": 60,
+        "Statistic": "Minimum",
+        "Threshold": 1,
+        "TreatMissingData": "breaching"
+      }
+    },
+    "AlarmTopicD01E77F9": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": "Shared Kiro Crew alarms"
+      }
+    },
+    "AlarmTopiccrewalarmsexamplecomBF778BE6": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Endpoint": "crew-alarms@example.com",
+        "Protocol": "email",
+        "TopicArn": {
+          "Ref": "AlarmTopicD01E77F9"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "CrewGroupName68590433": {
+      "Description": "The shared Kiro Crew host's Auto Scaling group",
+      "Value": {
+        "Ref": "CrewGroupASG4B3FA415"
+      }
+    },
+    "CrewDataVolumeIdF9010CBE": {
+      "Description": "The data volume that holds the crew's state; it is retained when the stack is deleted",
+      "Value": {
+        "Ref": "CrewDataVolume75471261"
+      }
+    },
+    "CrewLogGroupName63A8E55A": {
+      "Description": "The log group for the bootstrap log and the gateway's journal",
+      "Value": {
+        "Ref": "CrewLogGroup3F3A26EE"
+      }
+    },
+    "CrewBootstrapStatusParameterName86D7E6AB": {
+      "Description": "The SSM parameter that holds the bootstrap's status and the reason it failed",
+      "Value": {
+        "Ref": "CrewBootstrapStatus0F9D352A"
+      }
+    },
+    "CrewSessionManagerCommandC3104E3A": {
+      "Description": "Opens a Session Manager shell on the host's instance",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "aws ssm start-session --region eu-west-1 --target $(aws autoscaling describe-auto-scaling-groups --region eu-west-1 --auto-scaling-group-names ",
+            {
+              "Ref": "CrewGroupASG4B3FA415"
+            },
+            " --query \"AutoScalingGroups[0].Instances[0].InstanceId\" --output text)"
+          ]
+        ]
+      }
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}
