@@ -147,11 +147,15 @@ describe("MSC-13: docs/setup.md lists every step only a person can do, each with
         expect(logGroupId).toBe(`${CREW_CONSTRUCT_ID}LogGroup3F3A26EE`);
         const prefix = `${STACK_NAME}-${CREW_CONSTRUCT_ID}LogGroup`;
         expect(failure).toContain(`--log-group-name-prefix ${prefix}`);
+        // The stream the construct's bootstrap writes its reason to before it signals (CH-41 there), then the
+        // streams the CloudWatch agent ships once it has started.
+        expect(failure).toContain("<instance id>/failure");
+        expect(failure).toContain("ends_with(logStreamName, '/failure')");
         expect(failure).toContain("<instance id>/bootstrap");
         expect(failure).toContain("<instance id>/gateway");
         expect(failure).toContain("describe-log-streams");
         expect(failure).toContain("--limit 50");
-        expect(failure).toMatch(/before the CloudWatch agent starts/);
+        expect(failure).toMatch(/never reached its failure step/);
         expect(failure).toContain("describe-stack-events");
         // A failed update keeps the parameter.
         expect(failure).toMatch(/failed update[^.]*the stack and the parameter stay/);
