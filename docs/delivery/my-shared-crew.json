@@ -6,19 +6,19 @@
  "issue": "?1",
  "source": {
   "repo": "nikovirtala/my-shared-kiro-crew",
-  "commit": "2a80732",
-  "builtAt": "2026-12-06T17:05:13.790Z",
-  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/",
-  "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/design/my-shared-crew.md"
+  "commit": "2c700bc",
+  "builtAt": "2026-12-06T18:07:12.519Z",
+  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/",
+  "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/design/my-shared-crew.md"
  },
  "openPrs": [
   {
-   "number": 4,
+   "number": 5,
    "state": "open",
    "mergedAt": null,
-   "head": "my-shared-crew/1.1-stack-and-image-script",
-   "title": "feat(my-shared-crew/1.1): build the stack and the image script",
-   "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/4"
+   "head": "my-shared-crew/1.2-pipeline",
+   "title": "feat(my-shared-crew/1.2): copy kiro-remote's pipeline, without a rollback trigger",
+   "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/5"
   }
  ],
  "phases": [
@@ -40,12 +40,12 @@
      "statusNote": "Closed 2026-12-06",
      "date": "2026-12-06",
      "issue": "?4",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/2zpa5s48-1-1-build-the-stack-and-the-image-script.md",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/issues/items/2zpa5s48-1-1-build-the-stack-and-the-image-script.md",
      "prs": [
       {
        "number": 4,
-       "state": "open",
-       "mergedAt": null,
+       "state": "merged",
+       "mergedAt": "2026-12-06T17:19:17Z",
        "head": "my-shared-crew/1.1-stack-and-image-script",
        "title": "feat(my-shared-crew/1.1): build the stack and the image script",
        "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/4"
@@ -75,12 +75,21 @@
      "id": "1.2",
      "text": "**Copy kiro-remote's pipeline, without a rollback trigger.** `pipeline/` holds a trimmed copy of kiro-remote's pipeline stack, its policy simulation and its smoke checks; `deploy.toml` names them, with the settings, the preflights and an empty `rollback_triggers`; `docs/setup.md` lists the steps only a person can do.",
      "doneWhen": "- Unit tests, one per requirement listed in Notes and named with its id, pass in CI, including the preflight refusing a secret with no `AWSCURRENT` version (EX-2) and an image without NitroTPM. - The pipeline app synthesizes, its stack test checks the roles and an empty `rollback_triggers`, and `deploy.toml` and the pipeline's names agree (a test fails when they differ). - `docs/setup.md` lists every step only a person can do, in order, each with what they should see.",
-     "status": "todo",
-     "statusNote": null,
-     "date": null,
+     "status": "done",
+     "statusNote": "Closed 2026-12-06",
+     "date": "2026-12-06",
      "issue": "?5",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/42zt0efv-1-2-copy-kiro-remotes-pipeline-without-a-rollback-trigger.md",
-     "prs": [],
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/issues/items/42zt0efv-1-2-copy-kiro-remotes-pipeline-without-a-rollback-trigger.md",
+     "prs": [
+      {
+       "number": 5,
+       "state": "open",
+       "mergedAt": null,
+       "head": "my-shared-crew/1.2-pipeline",
+       "title": "feat(my-shared-crew/1.2): copy kiro-remote's pipeline, without a rollback trigger",
+       "url": "https://github.com/nikovirtala/my-shared-kiro-crew/pull/5"
+      }
+     ],
      "reqs": [
       "MSC-6",
       "MSC-7",
@@ -104,7 +113,7 @@
      "statusNote": null,
      "date": null,
      "issue": "?6",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/5d7z7p1m-1-3-set-up-the-crew-and-the-pipeline-and-deploy.md",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/issues/items/5d7z7p1m-1-3-set-up-the-crew-and-the-pipeline-and-deploy.md",
      "prs": [],
      "reqs": []
     }
@@ -135,7 +144,7 @@
      "statusNote": null,
      "date": null,
      "issue": "?7",
-     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2a80732/docs/issues/items/wpb0brx3-2-1-upgrade-the-crew-through-the-pipeline.md",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/2c700bc/docs/issues/items/wpb0brx3-2-1-upgrade-the-crew-through-the-pipeline.md",
      "prs": [],
      "reqs": [
       "EX-1"
