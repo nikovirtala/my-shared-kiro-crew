@@ -67,6 +67,18 @@ describe("deploy.toml and the pipeline stack", () => {
         }
     });
 
+    it("run the smoke checks and both preflights from files that exist, as the smoke and deploy roles", () => {
+        expect(config.raw.smoke.command).toEqual(["node", "pipeline/scripts/smoke.ts"]);
+        const commands = config.raw.preflight.flatMap((p) => (p.kind === "command" ? [p.argv.join(" ")] : []));
+        expect(commands).toEqual([
+            "node pipeline/scripts/preflight-secret.ts",
+            "node pipeline/scripts/preflight-image.ts",
+        ]);
+        for (const file of [...config.raw.smoke.command.slice(1), ...commands.map((c) => c.split(" ")[1] as string)]) {
+            expect(() => readFileSync(join(ROOT, file), "utf8"), file).not.toThrow();
+        }
+    });
+
     it("have no `stack` preflight: the first run creates the stack", () => {
         expect(config.raw.preflight.map((p) => p.kind)).not.toContain("stack");
         expect(config.raw.preflight[0]).toEqual({ kind: "secret", setting: "CREW_API_KEY_SECRET_ARN" });
