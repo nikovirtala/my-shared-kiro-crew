@@ -1,5 +1,5 @@
-import type { TextFile } from "projen";
 import { AwsCdkTypeScriptAppProject } from "@nikovirtala/projen-constructs";
+import type { TextFile } from "projen";
 
 const project = new AwsCdkTypeScriptAppProject({
     name: "my-shared-kiro-crew",
