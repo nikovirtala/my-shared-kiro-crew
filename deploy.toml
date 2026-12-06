@@ -1,0 +1,98 @@
+# How the deploy pipeline deploys MySharedKiroCrew (@nikovirtala/deployment, docs/pipeline.md).
+# Every name the run uses is here; pipeline/src/names.ts holds the same names for the pipeline stack,
+# and pipeline/test/names.test.ts fails when the two disagree. Copied from kiro-remote's deploy.toml.
+
+[project]
+name = "my-shared-kiro-crew"
+# src/main.ts's REGION; the test compares them, so a change is one edit in each place and a failing test between.
+region = "eu-west-1"
+environment = "production"
+repository = "nikovirtala/my-shared-kiro-crew"
+
+[pipeline]
+name = "my-shared-kiro-crew-deploy"
+
+[hints]
+unfreeze = "./scripts/pipeline.sh unfreeze"
+settings = "./scripts/pipeline.sh settings"
+
+[ledger]
+table = "my-shared-kiro-crew-deployment-ledger"
+
+[freeze]
+parameter = "/my-shared-kiro-crew/deployment/frozen"
+
+[roles]
+deploy = "my-shared-kiro-crew-deployment-deploy"
+smoke = "my-shared-kiro-crew-deployment-smoke"
+task_prefix = "my-shared-kiro-crew-deployment-task-"
+
+[notify]
+topic = "my-shared-kiro-crew-deployment"
+
+[provenance]
+github_token_secret = "my-shared-kiro-crew/deployment/github-token"
+
+# No deployment task yet: tasks/README.md says how to add one.
+[tasks]
+dir = "tasks"
+
+[smoke]
+command = ["node", "pipeline/scripts/smoke.ts"]
+
+# Run as the deploy role before anything is built (MSC-7, MSC-20). There is no `stack` preflight: the
+# first run creates the stack, and a missing stack is no reason to refuse.
+#
+# The secret the setting names exists. The run's `secret` check calls DescribeSecret on the ARN.
+[[preflight]]
+kind = "secret"
+setting = "CREW_API_KEY_SECRET_ARN"
+
+# ... and has a version marked AWSCURRENT, which the `secret` kind does not look at (EX-2): a secret that was
+# created and never given a value is refused. The secret is named by the setting's pattern below.
+[[preflight]]
+kind = "command"
+argv = ["node", "pipeline/scripts/preflight-secret.ts"]
+why = "the Crew API key's secret has no current value"
+
+# The image src/main.ts launches exists, is available, arm64, TpmSupport v2.0 and BootMode uefi (MSC-20). The
+# placeholder in src/main.ts is refused with the instruction to run scripts/tpm-image.sh.
+[[preflight]]
+kind = "command"
+argv = ["node", "pipeline/scripts/preflight-image.ts"]
+why = "the instance image cannot be the crew's"
+
+[target]
+kind = "cdk"
+cdk = ["pnpm", "exec", "cdk"]
+dir = "."
+stacks = ["MySharedKiroCrew"]
+# No rollback trigger (MSC-18, ADR g3dkgf04). CloudFormation watches a trigger's alarms during the stack
+# operation too, and the construct's Connected alarm treats missing data as breaching: it goes into alarm while
+# the old instance is gone and the new one installs, so every upgrade would roll back, and the first deploy,
+# which creates the alarm, would fail on a trigger that does not exist yet. The proof of a deploy is the
+# group's success signal (the update completes only on the new instance's signal, sent once the relay lease is
+# connected) and then the smoke check, which needs a Connected datapoint of 1 (pipeline/src/smoke/checks.ts).
+rollback_triggers = []
+
+# --- The settings: deploy.env's keys, as `-c` flags to src/main.ts (its SETTINGS). --------------------------
+# Values live in SSM under the prefix (./scripts/pipeline.sh settings copies them). A setting whose absence
+# would break the deploy is REQUIRED, with that effect. SSM cannot hold a blank value, so an optional setting
+# is either set to something or left out of deploy.env.
+[settings]
+prefix = "/my-shared-kiro-crew/deployment/settings/"
+
+[[settings.keys]]
+key = "CREW_API_KEY_SECRET_ARN"
+context = "crewApiKeySecretArn"
+required = "Without it the deploy is refused: without the Crew API key the crew cannot connect."
+# The full ARN of the secret in eu-west-1 (src/main.ts's REGION), named as docs/setup.md creates it: the deploy
+# role may describe that name and no other (pipeline/src/names.ts, SECRET_NAME).
+pattern = "^arn:aws:secretsmanager:eu-west-1:\\d{12}:secret:my-shared-kiro-crew/crew-api-key-[A-Za-z0-9]{6}$"
+pattern_hint = "the full ARN of the secret my-shared-kiro-crew/crew-api-key in eu-west-1, with its six-character suffix"
+
+[[settings.keys]]
+key = "ALARM_EMAIL"
+context = "alarmEmail"
+pattern = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+pattern_hint = "an email address"

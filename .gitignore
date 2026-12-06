@@ -58,4 +58,9 @@ jspm_packages/
 !/vitest.config.ts
 !/.github/workflows/image-script.yml
 /ci-artifacts/
+!/pipeline/cdk.json
+!/pipeline/tsconfig.json
+/pipeline/cdk.out.pipeline/
+/cdk.out.deploy/
+/deploy.env
 !/.projenrc.ts

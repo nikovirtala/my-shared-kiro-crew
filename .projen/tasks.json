@@ -57,6 +57,30 @@
       "name": "bundle",
       "description": "Prepare assets"
     },
+    "check": {
+      "name": "check",
+      "description": "The project's build and tests without writing files: what the deploy pipeline runs before it deploys",
+      "steps": [
+        {
+          "spawn": "pre-compile"
+        },
+        {
+          "spawn": "compile"
+        },
+        {
+          "spawn": "post-compile"
+        },
+        {
+          "exec": "biome check --no-errors-on-unmatched"
+        },
+        {
+          "exec": "vitest run"
+        },
+        {
+          "exec": "sh -c 'test -z \"$(git status --porcelain -- test/__snapshots__)\"'"
+        }
+      ]
+    },
     "clobber": {
       "name": "clobber",
       "description": "hard resets to HEAD of origin and cleans the local repo",
@@ -100,7 +124,12 @@
     },
     "compile": {
       "name": "compile",
-      "description": "Only compile"
+      "description": "Only compile",
+      "steps": [
+        {
+          "spawn": "pipeline:typecheck"
+        }
+      ]
     },
     "default": {
       "name": "default",
@@ -221,12 +250,34 @@
       "name": "package",
       "description": "Creates the distribution package"
     },
+    "pipeline:synth": {
+      "name": "pipeline:synth",
+      "description": "Synthesize the pipeline app (needs no account and no credentials)",
+      "steps": [
+        {
+          "exec": "cdk synth --quiet"
+        }
+      ],
+      "cwd": "pipeline"
+    },
+    "pipeline:typecheck": {
+      "name": "pipeline:typecheck",
+      "description": "Type-check the pipeline app, its scripts and its tests",
+      "steps": [
+        {
+          "exec": "tsc --noEmit -p pipeline/tsconfig.json"
+        }
+      ]
+    },
     "post-compile": {
       "name": "post-compile",
       "description": "Runs after successful compilation",
       "steps": [
         {
           "exec": "cdk synth -q -c crewApiKeySecretArn=\"arn:aws:secretsmanager:eu-west-1:$(printf '%012d' 0):secret:build-check-fake-AbCdEf\""
+        },
+        {
+          "spawn": "pipeline:synth"
         }
       ]
     },
@@ -248,7 +299,7 @@
       "description": "Check the shell scripts with ShellCheck",
       "steps": [
         {
-          "exec": "shellcheck scripts/tpm-image.sh"
+          "exec": "shellcheck scripts/tpm-image.sh scripts/pipeline.sh"
         }
       ]
     },
@@ -337,6 +388,7 @@
             "update",
             "@biomejs/biome",
             "@nikovirtala/adr",
+            "@nikovirtala/deployment",
             "@nikovirtala/issues",
             "@nikovirtala/projen-constructs",
             "@types/node",
