@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95GTS0CDHAFF7Q2MCN5S4ZP
+subject: ww8s770g
+type: proposed
+at: 2026-12-06T11:11:38Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Pin the instance's image as a constant
+  template: nygard
+  template_version: 1
