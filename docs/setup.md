@@ -166,19 +166,19 @@ Merging starts a run. If the pipeline was deployed after the last merge, press *
 
 **You should see** from `dry-run` before you merge: `Not frozen.`, `Settings: 2 set, none missing` and `A run now would deploy (after the checks, the synth and the preflight).` Then read the run in the log group `/aws/codebuild/my-shared-kiro-crew-deploy-run` (**CloudWatch → Log groups**, or the build in **Developer Tools → Builds**): the freeze check, `mise install`, `pnpm check`, the settings and the three preflights passing, the synth, `rollback triggers (...): none`, `cdk deploy` of `MySharedKiroCrew`, `smoke: the checks (read-only role)`, and at the end `DONE: <commit> is the last good commit; no deployment task was pending.` The first deploy creates the instance and installs the crew on it, which takes several minutes, and the smoke check then waits up to 5 minutes for the `Connected` metric. The GitHub deployment of `production` for the commit shows **Active**; `./scripts/pipeline.sh status` shows the commit as the last good one.
 
-If the first deploy fails, the run freezes the pipeline and has nothing to roll back to. CloudFormation rolls the failed create back, which deletes the stack's resources, including the instance and the construct's bootstrap-status parameter (an `AWS::SSM::Parameter` of the same stack). So after a failed first create, step 15's parameter is gone. What survives is the construct's log group (retained), whose name starts with `MySharedKiroCrew-CrewLogGroup`, and the empty data volume (retained). Read the reason in the log group, whose streams are `<instance id>/bootstrap` and `<instance id>/gateway`:
+If the first deploy fails, the run freezes the pipeline and has nothing to roll back to. CloudFormation rolls the failed create back, which deletes the stack's resources, including the instance and the construct's bootstrap-status parameter (an `AWS::SSM::Parameter` of the same stack). So after a failed first create, step 15's parameter is gone. What survives is the construct's log group (retained), whose name starts with `MySharedKiroCrew-CrewLogGroup`, and the empty data volume (retained). Before it signals the failure, the bootstrap writes its reason to the stream `<instance id>/failure` in that log group, whichever step failed, so read that stream:
 
 ```sh
 GROUP=$(aws logs describe-log-groups --region eu-west-1 --log-group-name-prefix MySharedKiroCrew-CrewLogGroup \
   --query 'logGroups[0].logGroupName' --output text)
 STREAM=$(aws logs describe-log-streams --region eu-west-1 --log-group-name "$GROUP" --order-by LastEventTime \
-  --descending --max-items 1 --query 'logStreams[0].logStreamName' --output text)
+  --descending --query "logStreams[?ends_with(logStreamName, '/failure')] | [0].logStreamName" --output text)
 echo "$STREAM"
 aws logs get-log-events --region eu-west-1 --log-group-name "$GROUP" --log-stream-name "$STREAM" --limit 50 \
   --query 'events[].message' --output text
 ```
 
-**You should see** the stream's name (`i-.../bootstrap` or `i-.../gateway`) and its last 50 lines, which end with the reason the bootstrap gave up. Run the last command again with the other stream to read the gateway's output. A failure before the CloudWatch agent starts (while the base packages install) leaves no log there: the first command then prints `None`, and what is left is the build log (step 13's log group) and the stack's events (`aws cloudformation describe-stack-events --region eu-west-1 --stack-name MySharedKiroCrew`, or the stack's **Events** tab).
+**You should see** the stream's name, `i-.../failure` (or `<host name>-<boot id>/failure` when the instance could not read its own id), and its event: `failed: <the reason>`, the last line of the log that looked like an error, and the end of the bootstrap's log. Once the CloudWatch agent had started, the streams `<instance id>/bootstrap` and `<instance id>/gateway` hold the whole bootstrap log and the gateway's output: run the last command with either name for more. If the second command prints `None`, the bootstrap never reached its failure step (the instance did not start, or its user data failed before the script ran): what is left then is the build log (step 13's log group) and the stack's events (`aws cloudformation describe-stack-events --region eu-west-1 --stack-name MySharedKiroCrew`, or the stack's **Events** tab).
 
 After a failed update, not a failed create, the stack and the parameter stay, and the parameter holds the reason: read it as in step 15.
 
