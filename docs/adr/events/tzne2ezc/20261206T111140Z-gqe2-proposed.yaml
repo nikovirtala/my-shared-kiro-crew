@@ -1,0 +1,17 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95GTVBD05TNVMHR5F0BGQE2
+subject: tzne2ezc
+type: proposed
+at: 2026-12-06T11:11:40Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Copy kiro-remote's deployment pipeline
+  template: nygard
+  template_version: 1
