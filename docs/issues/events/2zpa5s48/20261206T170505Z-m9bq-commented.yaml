@@ -1,0 +1,15 @@
+envelope: ledger/v1
+kind: issue
+schema: issue/v1
+id: 01M9651ZB63MTGYC3KMMS3M9BQ
+subject: 2zpa5s48
+type: commented
+at: 2026-12-06T17:05:05Z
+actor:
+  kind: agent
+  name: kiro
+  email: null
+  agent: kiro
+  on_behalf_of: niko.virtala@hey.com
+data:
+  text: The construct's latest release is 0.0.3, not 0.0.2 (it needs aws-cdk-lib ^2.278.0 and keeps Kiro Crew 0.14.2 and kiro-cli 3.8.2 as its proven versions); the stack pins 0.0.3.
