@@ -215,6 +215,10 @@ export class PipelineStack extends cdk.Stack {
             environment: {
                 buildImage: codebuild.LinuxArmBuildImage.AMAZON_LINUX_2023_STANDARD_3_0,
                 computeType: codebuild.ComputeType.MEDIUM,
+                // The host under the image: Amazon Linux 2023 (kernel 6), as the image is. Without it CodeBuild runs the
+                // build on an Amazon Linux 2 host and recommends moving. A named kernel, not LATEST, so a change of
+                // host is a reviewed diff like any other.
+                hostKernel: codebuild.HostKernel.LINUX_KERNEL_6,
             },
             timeout: cdk.Duration.minutes(90),
             logging: { cloudWatch: { logGroup } },

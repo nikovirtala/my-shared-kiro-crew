@@ -131,6 +131,12 @@ describe("MSC-6: a push to main deploys this repository's stack through the @nik
 describe("MSC-8: the stack and deploy.toml wire the freeze flag and the rollback", () => {
     const { template } = synthPipeline();
 
+    it("runs the build on an Amazon Linux 2023 host (kernel 6), named, not LATEST", () => {
+        template.hasResourceProperties("AWS::CodeBuild::Project", {
+            Environment: Match.objectLike({ HostKernel: "LINUX_KERNEL_6" }),
+        });
+    });
+
     it("MSC-8: clones the history at exactly the pipeline's commit, which the rollback's worktree needs", () => {
         const install =
             (buildSpec("owner/name") as { phases: Record<string, { commands: string[] }> }).phases.install?.commands ??
