@@ -43,7 +43,7 @@ The construct leaves several choices to its user, and each is easy to get wrong 
 
 The crew runs in `eu-west-1` in the cloudgardener-dev account, on an `m9g.large` instance, in a VPC the stack creates: one public subnet in one Availability Zone, an internet gateway, no NAT gateway. The instance has a public IP and the construct's security group has no inbound rules; Session Manager and the relay are both outbound connections. Creating the VPC rather than looking up the default one keeps the account id out of `cdk.context.json`, and the instance's image is an AMI id constant for the same reason: our own copy of Amazon Linux 2023, registered with NitroTPM support. Its relay lease is taken in `us-east-1`, where the Kiro profile is.
 
-`src/main.ts` holds the one stack, `MySharedKiroCrew`, with the construct, the Kiro Crew version and the AMI id as constants, so an upgrade is a reviewed diff. The Crew API key lives in a Secrets Manager secret created by hand; the stack reads its ARN from a deployment setting, never its value. A pipeline stack, its own CDK app under `pipeline/` deployed once by hand, runs `@nikovirtala/deployment` on every merge: freeze flag, `pnpm check`, preflight, synth, deploy with the construct's `Connected` alarm as a CloudFormation rollback trigger, smoke checks, deployment tasks.
+`src/main.ts` holds the one stack, `MySharedKiroCrew`, with the construct, the Kiro Crew version and the AMI id as constants, so an upgrade is a reviewed diff. The Crew API key lives in a Secrets Manager secret created by hand; the stack reads its ARN from a deployment setting, never its value. A pipeline stack, its own CDK app under `pipeline/` deployed once by hand, runs `@nikovirtala/deployment` on every merge: freeze flag, `pnpm check`, preflight, synth, deploy, smoke checks, deployment tasks.
 
 The weakest part is "connected" itself. The construct publishes its `Connected` metric from the gateway's tunnel status endpoint, an internal API of Kiro Crew that a release can change; until a few upgrades have gone through, the console, by eye, is the only independent proof.
 
@@ -87,7 +87,7 @@ The secret is created by hand (`aws secretsmanager create-secret --name my-share
 
 ### The pipeline
 
-A copy of kiro-remote's pipeline, trimmed to this repository: CodeConnections to GitHub, CodePipeline V2 with one CodeBuild action running `deploy run`, a deploy role, a read-only smoke role, a freeze flag in SSM, a ledger table, an SNS topic, a GitHub token secret for deployment statuses, and `deploy.toml` naming them all. Its `[target]` names the construct's `Connected` alarm in `rollback_triggers`, with `monitoring_minutes = 10`: CloudFormation watches the alarm for ten minutes after the deploy and rolls back if it goes into alarm. The pipeline stack is deployed once with `cdk deploy` from `pipeline/` and afterwards only through its own pull requests, deployed by hand.
+A copy of kiro-remote's pipeline, trimmed to this repository: CodeConnections to GitHub, CodePipeline V2 with one CodeBuild action running `deploy run`, a deploy role, a read-only smoke role, a freeze flag in SSM, a ledger table, an SNS topic, a GitHub token secret for deployment statuses, and `deploy.toml` naming them all. Its `[target]` names no rollback trigger (ADR `g3dkgf04`, superseding `tzne2ezc`). CloudFormation watches a trigger's alarms during the stack operation too, and the construct's `Connected` alarm, which treats missing data as breaching, goes into alarm while the old instance is gone and the new one installs: every upgrade would roll back, and the first deploy, which creates the alarm, would fail on a trigger that does not exist yet. The deploy itself is the first proof: the group's update completes only on the new instance's success signal, which the bootstrap sends once the relay lease is connected. The pipeline stack is deployed once with `cdk deploy` from `pipeline/` and afterwards only through its own pull requests, deployed by hand.
 
 ### Smoke checks
 
@@ -99,7 +99,7 @@ Run as the smoke role, which can read the Auto Scaling group, EC2 instance statu
 | Instance status | System and instance status `ok` | `initializing` or `insufficient-data` | Either is `impaired` |
 | Connected | A `Connected` datapoint of 1, polled every 30 seconds for up to 5 minutes | | A datapoint of 0, or none within 5 minutes |
 
-The rollback trigger covers the ten minutes after the deploy; the smoke check makes the pipeline wait for proof rather than for the absence of an alarm.
+The smoke check is the second proof, after the success signal: it makes the pipeline wait for a `Connected` datapoint rather than for the absence of an alarm, and a failure rolls back to the last good commit and freezes the pipeline. The construct's alarms go to the topic; they fire and recover during every upgrade, and a crew that disconnects later is reported there, not rolled back.
 
 ### Steps only a person can do
 
@@ -140,7 +140,7 @@ Done once, in this order, and kept as a checklist in `docs/setup.md`, each step 
 | MSC-15 | The stack MUST create its own VPC instead of looking up the default one. |
 | MSC-16 | The AMI id MUST be a constant in `src/main.ts`. |
 | MSC-17 | The instance status check MUST report `initializing` and `insufficient-data` as INFO. |
-| MSC-18 | The deployment's `rollback_triggers` MUST name the construct's `Connected` alarm. |
+| MSC-18 | The deployment's `rollback_triggers` MUST be empty. |
 | MSC-19 | The stack MUST pass `m9g.large` as the construct's instance type. |
 | MSC-20 | The preflight MUST refuse the deploy when the image is not `arm64` with `TpmSupport` `v2.0` and `BootMode` `uefi`. |
 
