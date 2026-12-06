@@ -2,7 +2,7 @@
 
 The deployment of one [shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews/), hosted on EC2 with [cdk-shared-kiro-crew-host](https://github.com/nikovirtala/cdk-shared-kiro-crew-host) and deployed by a pipeline built on [@nikovirtala/deployment](https://github.com/nikovirtala/ark/tree/main/packages/deployment).
 
-**Status: design.** The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md) and its plan [docs/plan/my-shared-crew.md](docs/plan/my-shared-crew.md); the stack and the image script (task 1.1) and the pipeline (task 1.2) are built; nothing is deployed yet, and [docs/setup.md](docs/setup.md) is what task 1.3 runs. The work is tracked as issues under [docs/issues](docs/issues), and the delivery board is in [docs/delivery](docs/delivery) (open it with `npx serve docs/delivery`).
+**Status: running.** The crew came up connected on 6 December 2026, deployed by the pipeline from a merge to `main`. What is left of Phase 1 is the freeze drill; Phase 2 is the first upgrade through the pipeline. The design is [docs/design/my-shared-crew.md](docs/design/my-shared-crew.md) and its plan [docs/plan/my-shared-crew.md](docs/plan/my-shared-crew.md); [docs/setup.md](docs/setup.md) is the setup as it was run. The work is tracked as issues under [docs/issues](docs/issues), and the delivery board is in [docs/delivery](docs/delivery) (open it with `npx serve docs/delivery`).
 
 ## What it deploys
 
@@ -26,11 +26,11 @@ The stack reads its settings as CDK context (`cdk -c <key>=<value>`), named in `
 
 ## The image
 
-`scripts/tpm-image.sh [source-ami-id]` makes the instance's image: a copy of the latest Amazon Linux 2023 arm64 AMI (or of the one given), registered with NitroTPM and UEFI. A person runs it, in the deployment account, and puts the id it prints in `MACHINE_IMAGE_ID` in `src/main.ts` with a pull request. Until then the constant is a placeholder that is not an image id.
+`scripts/tpm-image.sh [source-ami-id]` makes the instance's image: a copy of the latest Amazon Linux 2023 arm64 AMI (or of the one given), registered with NitroTPM and UEFI. A person runs it, in the deployment account, and puts the id it prints in `MACHINE_IMAGE_ID` in `src/main.ts` with a pull request. The pipeline's preflight refuses a deploy whose image is not `arm64` with NitroTPM and UEFI.
 
 ## The pipeline
 
-A copy of [kiro-remote's pipeline](https://github.com/nikovirtala/kiro-remote/blob/main/docs/pipeline.md), trimmed to this repository and without a rollback trigger: `deploy.toml` names everything the run uses, `pipeline/` is its own CDK app (the pipeline stack, the smoke checks, the preflights, the policy simulation), and `scripts/pipeline.sh` is a person's way in. [docs/pipeline.md](docs/pipeline.md) says what a merge does and what each role may do; [docs/setup.md](docs/setup.md) lists every step only a person can do, once.
+A copy of [kiro-remote's pipeline](https://github.com/nikovirtala/kiro-remote/blob/main/docs/pipeline.md), trimmed to this repository and without a rollback trigger: `deploy.toml` names everything the run uses, `pipeline/` is its own CDK app (the pipeline stack, the smoke checks, the preflights, the policy simulation), and `scripts/pipeline.sh` is a person's way in. This repository's objects are SHA-256, which CodeBuild's own source download cannot read, so the source action hands over a zip and the build clones the history itself; the build runs on an Amazon Linux 2023 host. [docs/pipeline.md](docs/pipeline.md) says what a merge does and what each role may do; [docs/setup.md](docs/setup.md) lists every step only a person can do, once.
 
 ## Development
 
