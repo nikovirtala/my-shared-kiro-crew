@@ -1,0 +1,16 @@
+envelope: ledger/v1
+kind: issue
+schema: issue/v1
+id: 01M9651ZSQHZQS0KBY83B091P8
+subject: 2zpa5s48
+type: closed
+at: 2026-12-06T17:05:06Z
+actor:
+  kind: agent
+  name: kiro
+  email: null
+  agent: kiro
+  on_behalf_of: niko.virtala@hey.com
+reason: "Template tests named MSC-1, MSC-2, MSC-3, MSC-4, MSC-5, MSC-12, MSC-14, MSC-15, MSC-16 and MSC-19 pass in CI (build job of this pull request), and a snapshot of the synthesized template is committed at test/__snapshots__/MySharedKiroCrew.template.json. cdk.context.json is not created: the stack overrides availabilityZones so a stack with a concrete account asks CDK for no context (MSC-15 synthesizes with one and checks the assembly's missing context is empty), and no tracked file holds a 12-digit number: the MSC-5 test scans git ls-files and fails on a number planted in a fixture. scripts/tpm-image.sh runs end to end against the AWS Emulator in test/tpm-image.test.ts (the image-script workflow, which fails when the emulator is missing): the emulator supports every call including register-image --tpm-support, so only the read-back failure is stubbed; the pull request lists the calls and answers, and the registered image reads TpmSupport v2.0, BootMode uefi and arm64. The script's flags are parsed by the AWS CLI v2 model before the call, and the test asserts each flag the design names."
+data:
+  resolution: done
