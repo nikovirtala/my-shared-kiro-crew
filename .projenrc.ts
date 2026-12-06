@@ -19,7 +19,7 @@ const project = new AwsCdkTypeScriptAppProject({
         "@nikovirtala/deployment@0.1.0",
     ],
     // Pinned exactly: a bump is a reviewed pull request (task 2.1).
-    deps: ["@nikovirtala/cdk-shared-kiro-crew-host@0.0.3"],
+    deps: ["@nikovirtala/cdk-shared-kiro-crew-host@0.0.4"],
     projenrcTs: true,
     license: "MIT",
     copyrightOwner: "Niko Virtala",
