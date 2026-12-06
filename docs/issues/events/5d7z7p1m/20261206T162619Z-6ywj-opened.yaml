@@ -1,0 +1,18 @@
+envelope: ledger/v1
+kind: issue
+schema: issue/v1
+id: 01M962TZM7AMY6VR1WZZ3Q6YWJ
+subject: 5d7z7p1m
+type: opened
+at: 2026-12-06T16:26:19Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: 1.3 Set up the crew and the pipeline, and deploy
+  template: task
+  template_version: 1
+  parent: qnejnh48
