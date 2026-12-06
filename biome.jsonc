@@ -11,6 +11,7 @@
     "includes": [
       "src/**",
       "test/**",
+      "!docs/delivery",
       ".projenrc.ts",
       "projenrc/**",
       "!.gitattributes",

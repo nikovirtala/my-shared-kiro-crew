@@ -3,6 +3,7 @@
   "description": "The deployment of a shared Kiro Crew, hosted with cdk-shared-kiro-crew-host.",
   "scripts": {
     "biome": "projen biome",
+    "board": "projen board",
     "build": "projen build",
     "bundle": "projen bundle",
     "clobber": "projen clobber",

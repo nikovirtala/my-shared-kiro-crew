@@ -19,6 +19,16 @@
         }
       ]
     },
+    "board": {
+      "name": "board",
+      "description": "Rebuild the delivery board's data from the issues and pull requests",
+      "steps": [
+        {
+          "exec": "node docs/delivery/build-board.mjs --title \"my-shared-kiro-crew delivery\" --out docs/delivery",
+          "receiveArgs": true
+        }
+      ]
+    },
     "build": {
       "name": "build",
       "description": "Full release build",
