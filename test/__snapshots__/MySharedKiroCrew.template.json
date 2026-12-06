@@ -793,7 +793,7 @@
                   {
                     "Ref": "CrewLogGroup3F3A26EE"
                   },
-                  "'\nASG_LOGICAL_ID='CrewGroupASG4B3FA415'\nSTACK_NAME='MySharedKiroCrew'\nAWS_REGION='eu-west-1'\nCONSTRUCT_ID='Crew'\nCONSTRUCT_PATH='MySharedKiroCrew/Crew'\nBOOTSTRAP_TIMEOUT='1800'\nKIRO_CREW_ENV\nbase64 -d <<'KIRO_CREW_SCRIPT' | gunzip > /usr/local/sbin/kiro-crew-host\n<bootstrap.sh gzipped and base64-encoded: 166 lines, sha256 3c202abbc239484f4dd65ec607ff7586cbdae6385d10abd74e90a1efde4fe702>\nKIRO_CREW_SCRIPT\nchmod 0755 /usr/local/sbin/kiro-crew-host\n/usr/local/sbin/kiro-crew-host bootstrap"
+                  "'\nASG_LOGICAL_ID='CrewGroupASG4B3FA415'\nSTACK_NAME='MySharedKiroCrew'\nAWS_REGION='eu-west-1'\nCONSTRUCT_ID='Crew'\nCONSTRUCT_PATH='MySharedKiroCrew/Crew'\nBOOTSTRAP_TIMEOUT='1800'\nKIRO_CREW_ENV\nbase64 -d <<'KIRO_CREW_SCRIPT' | gunzip > /usr/local/sbin/kiro-crew-host\n<bootstrap.sh gzipped and base64-encoded: 170 lines, sha256 dc68c5c809abca6d0414641441261a935723a4f7a6a8f4141462cc4ed8dbc949>\nKIRO_CREW_SCRIPT\nchmod 0755 /usr/local/sbin/kiro-crew-host\n/usr/local/sbin/kiro-crew-host bootstrap"
                 ]
               ]
             }
