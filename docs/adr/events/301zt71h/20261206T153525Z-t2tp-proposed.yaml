@@ -1,0 +1,19 @@
+envelope: ledger/v1
+kind: decision
+schema: decision/v1
+id: 01M95ZXRN9S27PEWBZHFQ6T2TP
+subject: 301zt71h
+type: proposed
+at: 2026-12-06T15:35:25Z
+actor:
+  kind: agent
+  name: claude
+  email: null
+  agent: claude
+  on_behalf_of: niko.virtala@hey.com
+data:
+  title: Run the crew in eu-west-1
+  template: nygard
+  template_version: 1
+  supersedes:
+    - hwwtwsmq
