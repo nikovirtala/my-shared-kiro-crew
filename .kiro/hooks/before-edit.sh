@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
 # Kiro before-edit hook.
 #
-# `<tool> for <path>` reports the decisions that govern the file about to be
+# `<tool> for <path>` reports the decisions and issues that govern the file about to be
 # edited. The event arrives as JSON on stdin; the path is read out of it and made relative to the
 # repository. Kiro adds a hook's stdout to the agent's context when the hook exits 0.
 # Prints nothing when no record applies. Run it as `sh <this file>`.
-# More: https://github.com/nikovirtala/ark/tree/main/packages/adr#agent-setup
+# More: https://github.com/nikovirtala/ark/tree/main/packages/adr#agent-setup, https://github.com/nikovirtala/ark/tree/main/packages/issues#agent-setup
 set -eu
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
@@ -30,8 +30,9 @@ process.stdin.on("end", () => {
 # Nothing to look up without a path inside the repository; let the edit proceed.
 [ -n "$FILE" ] || exit 0
 
-OUT="$(npm exec --yes --package=@nikovirtala/adr@0.10.0 -- sh -c '
+OUT="$(npm exec --yes --package=@nikovirtala/adr@0.10.0 --package=@nikovirtala/issues@0.10.0 -- sh -c '
 adr for "$1" 2>/dev/null || true
+issues for "$1" 2>/dev/null || true
 ' sh "$FILE" 2>/dev/null || true)"
 
 [ -n "$OUT" ] || exit 0
@@ -44,7 +45,7 @@ process.stdin.on("end", () => {
     if (l.trim() === "") continue;
     if (!/^\s/.test(l)) { cur = [l]; blocks.push(cur); } else if (cur) cur.push(l);
   }
-  const keep = blocks.filter((b) => !(b.length === 2 && /^\s+no (decisions)\s*$/.test(b[1])));
+  const keep = blocks.filter((b) => !(b.length === 2 && /^\s+no (decisions|issues)\s*$/.test(b[1])));
   const text = keep.map((b) => b.join("\n")).join("\n\n");
   if (text !== "") process.stdout.write(text);
 });'

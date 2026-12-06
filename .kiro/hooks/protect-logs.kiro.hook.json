@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "ark protect logs",
-      "description": "Refuse a direct edit to the decisions logs; they change through the tools.",
+      "description": "Refuse a direct edit to the decisions and issues logs; they change through the tools.",
       "trigger": "PreToolUse",
       "matcher": "write",
       "action": {

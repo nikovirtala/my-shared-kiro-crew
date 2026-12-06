@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "ark before edit",
-      "description": "Before an edit, report the decisions that govern the file.",
+      "description": "Before an edit, report the decisions and issues that govern the file.",
       "trigger": "PreToolUse",
       "matcher": "write",
       "action": {

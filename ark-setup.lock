@@ -1,38 +1,47 @@
 {
   "claude.hook.before-edit": {
-    "hash": "0d2c379d7064d5720219ec234ea991ebfc914c7f9dc0fd8a66d515f8b334f326"
+    "hash": "81da852d8259633530a11693c70c82197f3188fb627cdf5927a130a99724d5be"
   },
   "claude.hook.session-start": {
-    "hash": "a26c02d9bbdc36409efe221cc97f12395b7552abe87cdc0ea461fb4c57cec222"
+    "hash": "9e55df920bc39fb1c4a47a3e9e5037b556046a6e79b4a5ae1db90322d6170d05"
   },
   "claude.mcp.adr": {
     "hash": "3a63f3ec8a90b8320a5049a73c815df12715c1c2bbf445e8d8c453f9a8b250b6"
   },
+  "claude.mcp.issues": {
+    "hash": "3abf6f957f043467efa60af93df04de94727395527b07eb0cb22a0820d0c2bc3"
+  },
   "claude.settings": {
-    "hash": "9f0f120cfb5ac55a179cce5844571a9deaf638ffd4bd897248d5816e7c8bb7d3"
+    "hash": "c18674f3ade342c72c2087db25e1863989e74d1f994de5049f71d685976bbb16"
   },
   "gitattributes.adr": {
     "hash": "dcd6ff4b73d6b981071afee972d339e0fe7badc23364cd4182ecc43eebe5b580"
   },
+  "gitattributes.issues": {
+    "hash": "968ae66a0c88d387eb9ebdd4752db654558f132999dd7e878d7ab8701ea57155"
+  },
   "kiro.hook.before-edit": {
-    "hash": "66f7bae828ab8e349a4e1a57a4beff6da5e45515c0a6b2e529dd74f6d162c5eb"
+    "hash": "284df8e5425ac1a1874d184c0feddc2b95be164e6e7126ce874a35553c6388a1"
   },
   "kiro.hook.before-edit.def": {
-    "hash": "b8da942d5904fe7dbdfc01f6f6a32b28523f936cd07e884a60812932cce055a0"
+    "hash": "08dd5a67b8a42633cd1d800fab4b9ef1c7430554ae0bf61dd57a1333fd2c84ec"
   },
   "kiro.hook.protect-logs": {
-    "hash": "90ef8084405c866553acccf66f8d3486b668d62bed7142adeac38ab040606b2c"
+    "hash": "77b232606c3ae8ee171bd6a1654c6fe6a6a5818d9b7312bbd5fa4165a8422eb0"
   },
   "kiro.hook.protect-logs.def": {
-    "hash": "b429fb5c52235f0d280d2d18dd566f75b628f9aca7836c15fe5f8ceea245c6f4"
+    "hash": "a8fc30b1a3bfb97d25ea47fbc3f65cbf8094572b46cde9e9e3ea245c93cbf798"
   },
   "kiro.hook.session-start": {
-    "hash": "e74e3632106331a827507a6cc5a526830566a8837b90afe8aa6cee4674e99e82"
+    "hash": "c6a1c474bca4a4f6d16195022b19ef00ea8321872fd57d58120444ff17d4bce8"
   },
   "kiro.hook.session-start.def": {
-    "hash": "2fdfd7ddf77afcb2314769663bf47f85905dc549ae889292090fd223bc1a38d2"
+    "hash": "4bfa9febbc9b8c7e7c46253f5d750fe4d56afd07091b0b4d00b4472cf13f652d"
   },
   "kiro.mcp.adr": {
     "hash": "c13862328c75e5e973bd673100272bb7affeabe495b03c5f0f556dd186a97046"
+  },
+  "kiro.mcp.issues": {
+    "hash": "395083019468a9a59900506f2904b1b45ef9d8465f2489b6e0031e6a403f1a6e"
   }
 }
