@@ -6,8 +6,9 @@ The deployment of one [shared Kiro Crew](https://kiro.dev/docs/crew/shared-crews
 
 ## What it deploys
 
-- One crew in `eu-north-1`, in one Availability Zone of the default VPC, with no inbound ports
-- The Kiro Crew version, the Kiro profile Region and the instance type as constants in `src/main.ts`, so an upgrade is a reviewed pull request
+- One crew in `eu-west-1` on an `m9g.large` instance, in one Availability Zone of a VPC the stack creates, with no inbound ports
+- The image: our own copy of Amazon Linux 2023, registered with NitroTPM support
+- The Kiro Crew version, the Kiro profile Region, the instance type and the image id as constants in `src/main.ts`, so an upgrade is a reviewed pull request
 - A pipeline that deploys every merge to `main`, runs smoke checks, and rolls back and freezes itself on a failure
 
 No account id, key or setting value is in this repository: settings live in SSM, and the Crew API key in Secrets Manager.
