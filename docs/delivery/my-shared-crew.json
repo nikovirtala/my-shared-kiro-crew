@@ -1,0 +1,136 @@
+{
+ "title": "The deployment of one shared Kiro Crew",
+ "plan": "my-shared-crew",
+ "state": "active",
+ "intro": "Deploy one shared Kiro Crew to `eu-west-1` with cdk-shared-kiro-crew-host, through a pipeline that deploys every merge to `main`, proves the crew connected, and rolls back and freezes itself on a failure.",
+ "issue": "zr8xtpxv",
+ "source": {
+  "repo": "nikovirtala/my-shared-kiro-crew",
+  "commit": "e04f504",
+  "builtAt": "2026-12-06T16:27:36.465Z",
+  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/",
+  "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/design/my-shared-crew.md"
+ },
+ "openPrs": [],
+ "phases": [
+  {
+   "id": "1",
+   "name": "The crew runs, deployed by the pipeline",
+   "short": "The crew runs, deployed by the pipeline",
+   "intro": "Build the stack, the image script and the pipeline, and run the steps only a person can do, so a merge to `main` deploys a crew that the Kiro console shows connected.",
+   "notes": [],
+   "note": "The first deploy here is also Gate 1 of the construct's plan (nikovirtala/cdk-shared-kiro-crew-host, `shared-crew-host`): its first deploy against a real Crew API key. The design's questions are settled: Q-1 (the Kiro profile in `us-east-1`, ADR `j4zx1fcc`) and Q-3 (the cloudgardener-dev account, ADR `0nz8gd9j`) are decided and carried out by task 1.1; Q-2 and Q-4 are withdrawn.",
+   "cutover": false,
+   "parallel": false,
+   "tasks": [
+    {
+     "id": "1.1",
+     "text": "**Build the stack and the image script.** `src/main.ts` deploys `SharedKiroCrewHost` from the released construct into its own VPC in `eu-west-1c`, on `m9g.large`, with the Kiro Crew and kiro-cli versions, the kiro-cli checksum, the Kiro profile Region and the AMI id as constants, and the Crew API key secret's ARN from a setting. `scripts/tpm-image.sh` copies an Amazon Linux 2023 arm64 AMI and registers its root snapshot with NitroTPM and UEFI boot mode.",
+     "doneWhen": "- Template tests, one per requirement listed in Notes and named with its id, pass in CI; a snapshot of the synthesized template is committed. - `cdk.context.json` holds no account id, and the MSC-5 test fails on a planted 12-digit number. - `scripts/tpm-image.sh` runs against the AWS Emulator: its calls and their answers in the pull request, and the registered image reads `TpmSupport` `v2.0`, `BootMode` `uefi` and `arm64`; or, where the emulator lacks a call, the gap is named and the script's arguments are checked against the AWS CLI's documentation.",
+     "status": "todo",
+     "statusNote": null,
+     "date": null,
+     "issue": "2zpa5s48",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/2zpa5s48-1-1-build-the-stack-and-the-image-script.md",
+     "prs": [],
+     "reqs": [
+      "MSC-1",
+      "MSC-2",
+      "MSC-3",
+      "MSC-4",
+      "MSC-5",
+      "MSC-12",
+      "MSC-14",
+      "MSC-15",
+      "MSC-16",
+      "MSC-19",
+      "MSC-20",
+      "adr:0nz8gd9j",
+      "adr:301zt71h",
+      "adr:j4zx1fcc",
+      "adr:qngy775c",
+      "adr:ww8s770g",
+      "adr:x5ty96pb"
+     ]
+    },
+    {
+     "id": "1.2",
+     "text": "**Copy kiro-remote's pipeline, without a rollback trigger.** `pipeline/` holds a trimmed copy of kiro-remote's pipeline stack, its policy simulation and its smoke checks; `deploy.toml` names them, with the settings, the preflights and an empty `rollback_triggers`; `docs/setup.md` lists the steps only a person can do.",
+     "doneWhen": "- Unit tests, one per requirement listed in Notes and named with its id, pass in CI, including the preflight refusing a secret with no `AWSCURRENT` version (EX-2) and an image without NitroTPM. - The pipeline app synthesizes, its stack test checks the roles and an empty `rollback_triggers`, and `deploy.toml` and the pipeline's names agree (a test fails when they differ). - `docs/setup.md` lists every step only a person can do, in order, each with what they should see.",
+     "status": "todo",
+     "statusNote": null,
+     "date": null,
+     "issue": "42zt0efv",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/42zt0efv-1-2-copy-kiro-remotes-pipeline-without-a-rollback-trigger.md",
+     "prs": [],
+     "reqs": [
+      "MSC-6",
+      "MSC-7",
+      "MSC-8",
+      "MSC-9",
+      "MSC-10",
+      "MSC-11",
+      "MSC-13",
+      "MSC-17",
+      "MSC-18",
+      "MSC-20",
+      "EX-2",
+      "adr:g3dkgf04"
+     ]
+    },
+    {
+     "id": "1.3",
+     "text": "**Set up the crew and the pipeline, and deploy.** A person runs the steps in `docs/setup.md`: creates the crew and its Crew API key, puts the key in the secret, checks MCP tools are On, adds themselves, runs the image script and merges the AMI id, deploys the pipeline, completes the GitHub connection, confirms the alarm email, copies the settings, merges to `main`, and runs the freeze drill.",
+     "doneWhen": "- The pipeline's run for the merge deploys `MySharedKiroCrew` and its smoke checks pass: one instance in service, instance status PASS or INFO, Connected PASS. - `aws ssm get-parameter` on the bootstrap-status parameter reads `connected: 0.14.2 <time>`, and the Kiro console shows the crew **Healthy** and **Connected**. - The freeze drill: the run rolls back, freezes and notifies, and `deploy unfreeze` after the revert clears it.",
+     "status": "todo",
+     "statusNote": null,
+     "date": null,
+     "issue": "5d7z7p1m",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/5d7z7p1m-1-3-set-up-the-crew-and-the-pipeline-and-deploy.md",
+     "prs": [],
+     "reqs": []
+    }
+   ],
+   "gate": {
+    "id": "1",
+    "met": false,
+    "metNote": null,
+    "text": "- A merge to `main` deploys `MySharedKiroCrew` through the pipeline, and its smoke checks pass: one instance in service, instance status PASS or INFO, Connected PASS. - The bootstrap-status parameter reads `connected: <version> <time>`, and the Kiro console shows the crew **Healthy** and **Connected**. - The freeze drill rolls back, freezes and notifies, and `deploy unfreeze` clears it.",
+    "short": "- A merge to `main` deploys `MySharedKiroCrew` through the pipeline, and its smoke checks pass: one instance in service, instance status PASS or INFO, Connected PASS"
+   }
+  },
+  {
+   "id": "2",
+   "name": "Upgrades go through the pipeline",
+   "short": "Upgrades go through the pipeline",
+   "intro": "Upgrade the crew as the design intends: a pull request that changes the Kiro Crew version, or the construct release, deploys through the pipeline and keeps the crew's work.",
+   "notes": [],
+   "note": "It waits for something outside this repository: a Kiro Crew release newer than the pinned one on the stable channel, or a construct release from the construct's Phase 2 (the idle hook, backups and restore). EX-1 is the example.",
+   "cutover": false,
+   "parallel": false,
+   "tasks": [
+    {
+     "id": "2.1",
+     "text": "**Upgrade the crew through the pipeline.** A pull request bumps the Kiro Crew version to the next release on the stable channel, or the construct to the release that carries its Phase 2, with the checksums that go with it, and the pipeline deploys it.",
+     "doneWhen": "- The template snapshot diff shows only the expected change (the user data, or the construct's new resources). - The pipeline's run deploys it with the smoke checks passing, and a snapshot tagged with the old and new versions exists. - The crew lists the same memories and skills as before the upgrade.",
+     "status": "todo",
+     "statusNote": null,
+     "date": null,
+     "issue": "wpb0brx3",
+     "issueUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/issues/items/wpb0brx3-2-1-upgrade-the-crew-through-the-pipeline.md",
+     "prs": [],
+     "reqs": [
+      "EX-1"
+     ]
+    }
+   ],
+   "gate": {
+    "id": "2",
+    "met": false,
+    "metNote": null,
+    "text": "An upgrade pull request deploys through the pipeline with the smoke checks passing, the template snapshot diff shows only the expected change, and the crew lists the same memories and skills as before.",
+    "short": "An upgrade pull request deploys through the pipeline with the smoke checks passing, the template snapshot diff shows only the expected change, and the crew lists the same memories and skills as before"
+   }
+  }
+ ]
+}

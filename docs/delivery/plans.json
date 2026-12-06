@@ -1,0 +1,28 @@
+{
+ "title": "my-shared-kiro-crew delivery",
+ "source": {
+  "repo": "nikovirtala/my-shared-kiro-crew",
+  "commit": "e04f504",
+  "builtAt": "2026-12-06T16:27:36.465Z",
+  "docsBase": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/"
+ },
+ "plans": [
+  {
+   "plan": "my-shared-crew",
+   "title": "The deployment of one shared Kiro Crew",
+   "state": "active",
+   "finishedAt": null,
+   "intro": "Deploy one shared Kiro Crew to `eu-west-1` with cdk-shared-kiro-crew-host, through a pipeline that deploys every merge to `main`, proves the crew connected, and rolls back and freezes itself on a failure.",
+   "designUrl": "https://github.com/nikovirtala/my-shared-kiro-crew/blob/e04f504/docs/design/my-shared-crew.md",
+   "tasks": 4,
+   "done": 0,
+   "gates": 2,
+   "gatesMet": 0,
+   "nextGate": {
+    "id": "1",
+    "text": "- A merge to `main` deploys `MySharedKiroCrew` through the pipeline, and its smoke checks pass: one instance in service, instance status PASS or INFO, Connected PASS"
+   },
+   "openPrs": 0
+  }
+ ]
+}
