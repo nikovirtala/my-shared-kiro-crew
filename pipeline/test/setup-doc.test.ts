@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CREW_CONSTRUCT_ID, STACK_NAME } from "../../src/main.ts";
+import { synth } from "../../test/template.ts";
 import {
     BUILD_PROJECT_NAME,
     GITHUB_TOKEN_SECRET,
@@ -57,7 +58,8 @@ describe("MSC-13: docs/setup.md lists every step only a person can do, each with
         // Positions in the commands the guide has you run, in the order it has you run them.
         const commands = [...setup.matchAll(/```sh\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
         const at = (needle: string): number => {
-            const found = commands.indexOf(needle);
+            // The freeze drill's unfreeze is the last one; the failed-first-deploy recovery has an earlier one.
+            const found = needle.endsWith("unfreeze") ? commands.lastIndexOf(needle) : commands.indexOf(needle);
             expect(found, needle).toBeGreaterThanOrEqual(0);
             return found;
         };
@@ -130,6 +132,35 @@ describe("MSC-13: docs/setup.md lists every step only a person can do, each with
         }
         expect(setup).toContain(`/${STACK_NAME}/${CREW_CONSTRUCT_ID}/bootstrap-status`);
         expect(setup).toMatch(/connected: <Kiro Crew version> <time>/);
+    });
+
+    it("MSC-13: says where the reason is after a failed first create, and cleans up the volume it leaves", () => {
+        const step = sections.find((s) => /^## Step 13\b/.test(s.title))?.body ?? "";
+        const failure = step.slice(step.indexOf("If the first deploy fails"));
+        expect(failure).toContain("bootstrap-status parameter");
+        expect(failure).toMatch(/parameter is gone/);
+        // The log group, by the prefix the synthesized template gives it, and its two streams.
+        const template = synth().template.toJSON() as { Resources: Record<string, { Type: string }> };
+        const logGroupId = Object.keys(template.Resources).find(
+            (k) => template.Resources[k]?.Type === "AWS::Logs::LogGroup",
+        );
+        expect(logGroupId).toBe(`${CREW_CONSTRUCT_ID}LogGroup3F3A26EE`);
+        const prefix = `${STACK_NAME}-${CREW_CONSTRUCT_ID}LogGroup`;
+        expect(failure).toContain(`--log-group-name-prefix ${prefix}`);
+        expect(failure).toContain("<instance id>/bootstrap");
+        expect(failure).toContain("<instance id>/gateway");
+        expect(failure).toContain("describe-log-streams");
+        expect(failure).toContain("--limit 50");
+        expect(failure).toMatch(/before the CloudWatch agent starts/);
+        expect(failure).toContain("describe-stack-events");
+        // A failed update keeps the parameter.
+        expect(failure).toMatch(/failed update[^.]*the stack and the parameter stay/);
+        // The empty data volume: found by the construct's tag, checked available, then deleted.
+        expect(failure).toContain(`Name=tag:KiroCrewHost,Values=${STACK_NAME}/${CREW_CONSTRUCT_ID}`);
+        expect(failure).toContain("available");
+        expect(failure).toContain("aws ec2 delete-volume");
+        expect(failure.indexOf("describe-volumes")).toBeLessThan(failure.indexOf("delete-volume"));
+        expect(failure.indexOf("delete-stack")).toBeLessThan(failure.indexOf("describe-volumes"));
     });
 
     it("MSC-13: runs only commands scripts/pipeline.sh has, and no 12-digit number", () => {
