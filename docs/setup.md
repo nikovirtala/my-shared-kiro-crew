@@ -39,10 +39,10 @@ aws secretsmanager create-secret --region eu-west-1 --name my-shared-kiro-crew/c
 
 **You should see** an ARN like `arn:aws:secretsmanager:eu-west-1:<account id>:secret:my-shared-kiro-crew/crew-api-key-AbCdEf`. Copy it: it is `CREW_API_KEY_SECRET_ARN` in step 10.
 
-Put the key in without it reaching your shell history or the process list. `read -s` does not echo or record what you type, `printf` is a shell builtin, and `file:///dev/stdin` makes the AWS CLI read the value from the pipe instead of from a command-line argument:
+Put the key in without it reaching your shell history or the process list. `read -s` does not echo or record what you type (the prompt is a separate `printf`, because `read -p` means a coprocess in zsh, macOS's default shell), `printf` is a shell builtin, and `file:///dev/stdin` makes the AWS CLI read the value from the pipe instead of from a command-line argument:
 
 ```sh
-read -rs -p "Crew API key: " CREW_API_KEY; echo
+printf 'Crew API key: '; read -rs CREW_API_KEY; echo
 printf %s "$CREW_API_KEY" | aws secretsmanager put-secret-value --region eu-west-1 \
   --secret-id my-shared-kiro-crew/crew-api-key --secret-string file:///dev/stdin --query VersionStages --output text
 unset CREW_API_KEY
@@ -105,7 +105,7 @@ node pipeline/scripts/preflight-image.ts
 The pipeline records each run as a GitHub deployment. In GitHub, **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**: repository access to `nikovirtala/my-shared-kiro-crew` only, the repository permission **Deployments: Read and write**, and nothing else. Then put it in a secret the same way as the key:
 
 ```sh
-read -rs -p "GitHub token: " GITHUB_TOKEN; echo
+printf 'GitHub token: '; read -rs GITHUB_TOKEN; echo
 printf %s "$GITHUB_TOKEN" | aws secretsmanager create-secret --region eu-west-1 \
   --name my-shared-kiro-crew/deployment/github-token --secret-string file:///dev/stdin --query Name --output text
 unset GITHUB_TOKEN

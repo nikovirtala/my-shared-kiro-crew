@@ -110,6 +110,8 @@ describe("MSC-13: docs/setup.md lists every step only a person can do, each with
 
     it("MSC-13 (MSC-14): puts the key in the secret without a history entry or a command line argument", () => {
         expect(setup).toContain("read -rs");
+        // zsh reads `read -p` as "from the coprocess": the prompt is a printf of its own, for zsh and bash alike.
+        expect(setup).not.toMatch(/^[^`\n]*\bread\s+(?:-\w+\s+)*-\w*p\b/m);
         const argument = /--secret-string\s+(?!file:\/\/\/dev\/stdin)\S+/;
         expect(setup.match(argument), "a secret value must not be an argument").toBeNull();
         expect(setup).toContain("--secret-string file:///dev/stdin");
