@@ -736,7 +736,7 @@
               ]
             }
           },
-          "ImageId": "ami-PLACEHOLDER-run-scripts-tpm-image-sh",
+          "ImageId": "ami-0dc745e7358c42ddd",
           "InstanceType": "m9g.large",
           "MetadataOptions": {
             "HttpPutResponseHopLimit": 1,

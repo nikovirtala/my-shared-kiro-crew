@@ -55,12 +55,8 @@ export const ARCHITECTURE = InstanceArchitecture.ARM_64;
 /**
  * The image the instance launches (MSC-16, ADR ww8s770g): our own copy of Amazon Linux 2023 arm64,
  * registered with NitroTPM and UEFI by `scripts/tpm-image.sh`, which prints this line.
- *
- * It is a placeholder, and deliberately not an image id: the pipeline's preflight refuses a deploy
- * whose image does not read `arm64`, `v2.0` and `uefi`, so nothing deploys until task 1.3 runs the
- * script and puts the id it prints here.
  */
-export const MACHINE_IMAGE_ID = "ami-PLACEHOLDER-run-scripts-tpm-image-sh";
+export const MACHINE_IMAGE_ID = "ami-0dc745e7358c42ddd";
 
 /**
  * The settings the stack reads, as CDK context keys (`cdk -c key=value`). The deployment maps its
