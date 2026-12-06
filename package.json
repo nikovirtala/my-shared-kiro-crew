@@ -20,6 +20,7 @@
     "post-compile": "projen post-compile",
     "post-upgrade": "projen post-upgrade",
     "pre-compile": "projen pre-compile",
+    "shellcheck": "projen shellcheck",
     "synth": "projen synth",
     "synth:silent": "projen synth:silent",
     "test": "projen test",
@@ -43,7 +44,8 @@
     "vitest": "^5"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.277.0",
+    "@nikovirtala/cdk-shared-kiro-crew-host": "0.0.3",
+    "aws-cdk-lib": "^2.278.0",
     "constructs": "^10.8.1"
   },
   "pnpm": {},

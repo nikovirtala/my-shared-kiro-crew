@@ -56,4 +56,6 @@ jspm_packages/
 !/mise.toml
 /coverage/
 !/vitest.config.ts
+!/.github/workflows/image-script.yml
+/ci-artifacts/
 !/.projenrc.ts

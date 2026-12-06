@@ -5,6 +5,7 @@
 /.github/pull_request_template.md linguist-generated
 /.github/workflows/auto-approve.yml linguist-generated
 /.github/workflows/build.yml linguist-generated
+/.github/workflows/image-script.yml linguist-generated
 /.github/workflows/pull-request-lint.yml linguist-generated
 /.github/workflows/self-mutation.yml linguist-generated
 /.github/workflows/upgrade.yml linguist-generated

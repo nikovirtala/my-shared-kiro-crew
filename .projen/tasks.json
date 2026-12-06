@@ -226,7 +226,7 @@
       "description": "Runs after successful compilation",
       "steps": [
         {
-          "spawn": "synth:silent"
+          "exec": "cdk synth -q -c crewApiKeySecretArn=\"arn:aws:secretsmanager:eu-west-1:$(printf '%012d' 0):secret:build-check-fake-AbCdEf\""
         }
       ]
     },
@@ -236,7 +236,21 @@
     },
     "pre-compile": {
       "name": "pre-compile",
-      "description": "Prepare the project for compilation"
+      "description": "Prepare the project for compilation",
+      "steps": [
+        {
+          "spawn": "shellcheck"
+        }
+      ]
+    },
+    "shellcheck": {
+      "name": "shellcheck",
+      "description": "Check the shell scripts with ShellCheck",
+      "steps": [
+        {
+          "exec": "shellcheck scripts/tpm-image.sh"
+        }
+      ]
     },
     "synth": {
       "name": "synth",
@@ -332,6 +346,7 @@
             "typescript",
             "vitest",
             "@vitest/coverage-v8",
+            "@nikovirtala/cdk-shared-kiro-crew-host",
             "aws-cdk-lib",
             "constructs"
           ]
