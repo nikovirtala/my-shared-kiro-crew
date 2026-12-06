@@ -166,7 +166,39 @@ Merging starts a run. If the pipeline was deployed after the last merge, press *
 
 **You should see** from `dry-run` before you merge: `Not frozen.`, `Settings: 2 set, none missing` and `A run now would deploy (after the checks, the synth and the preflight).` Then read the run in the log group `/aws/codebuild/my-shared-kiro-crew-deploy-run` (**CloudWatch → Log groups**, or the build in **Developer Tools → Builds**): the freeze check, `mise install`, `pnpm check`, the settings and the three preflights passing, the synth, `rollback triggers (...): none`, `cdk deploy` of `MySharedKiroCrew`, `smoke: the checks (read-only role)`, and at the end `DONE: <commit> is the last good commit; no deployment task was pending.` The first deploy creates the instance and installs the crew on it, which takes several minutes, and the smoke check then waits up to 5 minutes for the `Connected` metric. The GitHub deployment of `production` for the commit shows **Active**; `./scripts/pipeline.sh status` shows the commit as the last good one.
 
-If the first deploy fails, the run freezes the pipeline and has nothing to roll back to. CloudFormation leaves a stack whose creation failed in `ROLLBACK_COMPLETE` and cannot update it: read the build log and the construct's bootstrap-status parameter (step 15), fix the cause, delete the stack (`aws cloudformation delete-stack --region eu-west-1 --stack-name MySharedKiroCrew`; the data volume is retained), then `./scripts/pipeline.sh unfreeze` and release the change again.
+If the first deploy fails, the run freezes the pipeline and has nothing to roll back to. CloudFormation rolls the failed create back, which deletes the stack's resources, including the instance and the construct's bootstrap-status parameter (an `AWS::SSM::Parameter` of the same stack). So after a failed first create, step 15's parameter is gone. What survives is the construct's log group (retained), whose name starts with `MySharedKiroCrew-CrewLogGroup`, and the empty data volume (retained). Read the reason in the log group, whose streams are `<instance id>/bootstrap` and `<instance id>/gateway`:
+
+```sh
+GROUP=$(aws logs describe-log-groups --region eu-west-1 --log-group-name-prefix MySharedKiroCrew-CrewLogGroup \
+  --query 'logGroups[0].logGroupName' --output text)
+STREAM=$(aws logs describe-log-streams --region eu-west-1 --log-group-name "$GROUP" --order-by LastEventTime \
+  --descending --max-items 1 --query 'logStreams[0].logStreamName' --output text)
+echo "$STREAM"
+aws logs get-log-events --region eu-west-1 --log-group-name "$GROUP" --log-stream-name "$STREAM" --limit 50 \
+  --query 'events[].message' --output text
+```
+
+**You should see** the stream's name (`i-.../bootstrap` or `i-.../gateway`) and its last 50 lines, which end with the reason the bootstrap gave up. Run the last command again with the other stream to read the gateway's output. A failure before the CloudWatch agent starts (while the base packages install) leaves no log there: the first command then prints `None`, and what is left is the build log (step 13's log group) and the stack's events (`aws cloudformation describe-stack-events --region eu-west-1 --stack-name MySharedKiroCrew`, or the stack's **Events** tab).
+
+After a failed update, not a failed create, the stack and the parameter stay, and the parameter holds the reason: read it as in step 15.
+
+CloudFormation cannot update a stack left in `ROLLBACK_COMPLETE`. Fix the cause, then delete the stack, delete the empty data volume the failed create left (the construct retains it, and a second deploy would make another), unfreeze, and release the change again:
+
+```sh
+aws cloudformation delete-stack --region eu-west-1 --stack-name MySharedKiroCrew
+aws cloudformation wait stack-delete-complete --region eu-west-1 --stack-name MySharedKiroCrew
+aws ec2 describe-volumes --region eu-west-1 --filters Name=tag:KiroCrewHost,Values=MySharedKiroCrew/Crew \
+  --query 'Volumes[].[VolumeId,State,Size]' --output text
+```
+
+**You should see** one line: `vol-... available 50` (the construct's default size). Delete the volume only if it is `available` (attached to nothing) and this was a failed first create, because the volume of a crew that ran holds its state:
+
+```sh
+aws ec2 delete-volume --region eu-west-1 --volume-id <the volume id>
+./scripts/pipeline.sh unfreeze
+```
+
+**You should see** no output from `delete-volume`, and `aws ec2 describe-volumes` with the same filter printing nothing.
 
 ## Step 14: Confirm the crew stack's alarm topic (design step 10, second topic)
 
