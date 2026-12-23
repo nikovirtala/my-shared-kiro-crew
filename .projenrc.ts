@@ -21,6 +21,8 @@ const project = new AwsCdkTypeScriptAppProject({
     // Pinned exactly: a bump is a reviewed pull request (task 2.1).
     deps: ["@nikovirtala/cdk-shared-kiro-crew-host@0.0.5"],
     projenrcTs: true,
+    // projen-constructs pins a pnpm of its own. This one replaces it, and mise.toml and the image-script job below repeat it.
+    pnpmVersion: "12.30.1",
     license: "MIT",
     copyrightOwner: "Niko Virtala",
 });
@@ -32,7 +34,7 @@ project.gitattributes.addAttributes("docs/issues/events/**", "linguist-generated
 
 // pnpm before 10 refuses pnpm-workspace.yaml without a packages field, so mise pins the pnpm
 // that runs the project too, to the version packageManager in package.json names.
-(project.tryFindFile("mise.toml") as TextFile).addLine('pnpm = "12.16.1"');
+(project.tryFindFile("mise.toml") as TextFile).addLine('pnpm = "12.30.1"');
 
 // ShellCheck runs on the image script before every build (GitHub's runners ship it; mise.toml lists it
 // for local work).
@@ -76,10 +78,10 @@ imageScript?.addJobs({
         env: { CI: "true", EMULATOR_REQUIRED: "1", ARTIFACTS: "${{ github.workspace }}/ci-artifacts" },
         steps: [
             { name: "Checkout", uses: "actions/checkout@v6" },
-            { name: "Setup pnpm", uses: "pnpm/action-setup@v6.0.10", with: { version: "12.16.1" } },
+            { name: "Setup pnpm", uses: "pnpm/action-setup@v6.1.1", with: { version: "12.30.1" } },
             {
                 name: "Setup Node.js",
-                uses: "actions/setup-node@v7.0.0",
+                uses: "actions/setup-node@v7.2.0",
                 with: { "node-version": "26.13.1", "package-manager-cache": false },
             },
             { name: "Install dependencies", run: "pnpm i --no-frozen-lockfile" },
