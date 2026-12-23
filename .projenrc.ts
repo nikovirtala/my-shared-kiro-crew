@@ -12,8 +12,8 @@ const project = new AwsCdkTypeScriptAppProject({
     // adr and issues run from node_modules for the git hooks; pinned to the versions in the agent setup.
     devDeps: [
         "@nikovirtala/projen-constructs",
-        "@nikovirtala/adr@0.10.0",
-        "@nikovirtala/issues@0.10.0",
+        "@nikovirtala/adr@0.12.0",
+        "@nikovirtala/issues@0.12.0",
         // The pipeline's run, its smoke helpers and its `deploy` binary (pipeline/, deploy.toml). Pinned exactly, as
         // the construct is: it is a 0.x prerelease whose API can change, so a bump is a reviewed pull request.
         "@nikovirtala/deployment@0.1.0",
