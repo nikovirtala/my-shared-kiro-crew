@@ -7,8 +7,8 @@ const project = new AwsCdkTypeScriptAppProject({
     // The construct's peer dependency is aws-cdk-lib ^2.278.0.
     cdkVersion: "2.278.0",
     constructsVersion: "10.8.1",
-    // projen-constructs builds on projen 0.104; 0.105 removed an enum it uses.
-    projenVersion: "^0.104.31",
+    // projen has no version here on purpose. projen-constructs peers on one 0.x minor of projen, and only an
+    // unpinned projen is in the upgrade task's npm-check-updates filter, whose --peer moves the two together.
     // adr and issues run from node_modules for the git hooks; pinned to the versions in the agent setup.
     devDeps: [
         "@nikovirtala/projen-constructs",
