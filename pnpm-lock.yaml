@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@nikovirtala/cdk-shared-kiro-crew-host':
-        specifier: 0.0.5
-        version: 0.0.5(aws-cdk-lib@2.278.0(constructs@10.8.1))(constructs@10.8.1)
+        specifier: 0.0.7
+        version: 0.0.7(aws-cdk-lib@2.278.0(constructs@10.8.1))(constructs@10.8.1)
       aws-cdk-lib:
         specifier: ^2.278.0
         version: 2.278.0(constructs@10.8.1)
@@ -593,8 +593,8 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
-  '@nikovirtala/cdk-shared-kiro-crew-host@0.0.5':
-    resolution: {integrity: sha512-ivg2yrrZmD0cTcYgyGS5ycdbctG2d1ML8iDJ65arClnHolwJpDgDhwPehvWUyE6zALeLoKCR3opfUAbwJyXUgg==}
+  '@nikovirtala/cdk-shared-kiro-crew-host@0.0.7':
+    resolution: {integrity: sha512-3xaEAj4jrPpFRMs/UbDRkLYju0qDF+Mq2mojbeBG0jkz5t7aab+I6fWpfgqLieGNtQnFz+e1AHL9+m6jCcE8UQ==}
     engines: {node: '>= 26.13.1'}
     peerDependencies:
       aws-cdk-lib: ^2.278.0
@@ -1622,7 +1622,7 @@ snapshots:
     transitivePeerDependencies:
       - fast-check
 
-  '@nikovirtala/cdk-shared-kiro-crew-host@0.0.5(aws-cdk-lib@2.278.0(constructs@10.8.1))(constructs@10.8.1)':
+  '@nikovirtala/cdk-shared-kiro-crew-host@0.0.7(aws-cdk-lib@2.278.0(constructs@10.8.1))(constructs@10.8.1)':
     dependencies:
       aws-cdk-lib: 2.278.0(constructs@10.8.1)
       constructs: 10.8.1

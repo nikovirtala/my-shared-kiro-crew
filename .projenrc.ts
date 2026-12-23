@@ -19,7 +19,7 @@ const project = new AwsCdkTypeScriptAppProject({
         "@nikovirtala/deployment@0.1.0",
     ],
     // Pinned exactly: a bump is a reviewed pull request (task 2.1).
-    deps: ["@nikovirtala/cdk-shared-kiro-crew-host@0.0.5"],
+    deps: ["@nikovirtala/cdk-shared-kiro-crew-host@0.0.7"],
     projenrcTs: true,
     // projen-constructs pins a pnpm of its own. This one replaces it, and mise.toml and the image-script job below repeat it.
     pnpmVersion: "12.30.1",
