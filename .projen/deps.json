@@ -40,7 +40,6 @@
     },
     {
       "name": "projen",
-      "version": "^0.104.31",
       "type": "build"
     },
     {
