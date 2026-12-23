@@ -35,9 +35,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5",
-    "@nikovirtala/adr": "0.10.0",
+    "@nikovirtala/adr": "0.12.0",
     "@nikovirtala/deployment": "0.1.0",
-    "@nikovirtala/issues": "0.10.0",
+    "@nikovirtala/issues": "0.12.0",
     "@nikovirtala/projen-constructs": "^0.5.21",
     "@types/node": "^26",
     "@vitest/coverage-v8": "^5",
